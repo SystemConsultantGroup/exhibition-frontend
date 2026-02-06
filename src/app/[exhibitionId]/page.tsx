@@ -6,11 +6,11 @@ import styles from './page.module.css';
 
 
 interface Props {
-  params: { exhibitionId: string };
+  params: Promise<{ exhibitionId: string }>;
 }
 
 export default async function ExhibitionMain({ params }: Props) {
-  const { exhibitionId } = params;
+  const { exhibitionId } = await params;
   const config = EXHIBITION_CONFIG[exhibitionId];
 
   if (!config) return notFound();

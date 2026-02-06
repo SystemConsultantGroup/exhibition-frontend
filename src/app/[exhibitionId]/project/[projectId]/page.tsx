@@ -4,11 +4,11 @@ import styles from './project.module.css';
 import { getProjectById } from '@/lib/projects';
 
 interface Props {
-  params: { exhibitionId: string; projectId: string };
+  params: Promise<{ exhibitionId: string; projectId: string }>;
 }
 
 export default async function ProjectDetail({ params }: Props) {
-  const { exhibitionId, projectId } = params;
+  const { exhibitionId, projectId } = await params;
 
   const project = await getProjectById(exhibitionId, projectId);
 
