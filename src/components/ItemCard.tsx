@@ -1,0 +1,50 @@
+import Link from "next/link";
+import Image from "next/image";
+import styles from "@/styles/Exhibition.module.css";
+import { Item } from "@/types";
+import { getMediaUrl } from "@/config/api";
+
+interface ItemCardProps {
+    item: Item;
+    href: string;
+    showAdvisor?: boolean;
+}
+
+export default function ItemCard({
+    item,
+    href,
+    showAdvisor = false,
+}: ItemCardProps) {
+    return (
+        <Link href={href} className={styles.card}>
+            <div className={styles.thumbnail}>
+                {item.thumbnailMediaId ? (
+                    <Image
+                        src={getMediaUrl(item.thumbnailMediaId) || ""}
+                        alt={item.title}
+                        className={styles.itemImage}
+                        fill
+                        sizes="100%"
+                        loading="lazy"
+                    />
+                ) : (
+                    <div className={styles.placeholder}>No Image</div>
+                )}
+            </div>
+            <div className={styles.cardInfo}>
+                <div className={styles.cardTitle}>{item.title}</div>
+                <div className={styles.cardMeta}>
+                    {item.participantNames.replace(",", "")}
+                    {showAdvisor && item.advisorNames && (
+                        <>
+                            <br />
+                            <span className={styles.advisor}>
+                                지도교수: {item.advisorNames}
+                            </span>
+                        </>
+                    )}
+                </div>
+            </div>
+        </Link>
+    );
+}
