@@ -1,0 +1,81 @@
+.detailContainer {
+    padding: 40px 20px;
+}
+
+.header {
+    margin-bottom: 40px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 20px;
+}
+
+.title {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.meta {
+    font-size: 1.1rem;
+    color: var(--text-secondary-color);
+}
+
+.separator {
+    margin: 0 10px;
+}
+
+.contentWrapper {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+}
+
+.leftColumn {
+    flex: 2;
+    min-width: 300px;
+}
+
+.videoSection {
+    margin-bottom: 30px;
+}
+
+.sectionTitle {
+    margin-bottom: 10px;
+}
+
+.videoPlayer {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-color: #000;
+}
+
+.description {
+    line-height: 1.8;
+    white-space: pre-wrap;
+}
+
+.rightColumn {
+    flex: 1;
+    min-width: 250px;
+}
+
+.posterWrapper {
+    border: 1px solid var(--border-color);
+    padding: 5px;
+    position: relative;
+    aspect-ratio: 3 / 4;
+}
+
+.posterImage {
+    width: 100%;
+    display: block;
+    object-fit: contain;
+}
+
+.noPoster {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    background-color: var(--gray-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary-color);
+}

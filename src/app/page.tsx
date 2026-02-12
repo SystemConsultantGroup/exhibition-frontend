@@ -1,25 +1,22 @@
-import Link from 'next/link';
-import { EXHIBITION_CONFIG } from '@/config/exhibitions';
-import styles from './page.module.css';
+import Link from "next/link";
+import { getExhibitions } from "@/lib/api";
+import styles from "@/styles/Home.module.css";
 
-export default function Home() {
-  const exhibitions = Object.entries(EXHIBITION_CONFIG);
+export default async function HomePage() {
+    const { items: exhibitions } = await getExhibitions();
 
-  return (
-    <div className={styles.container}>
-      <h1 className={styles.title}>전시회 목록</h1>
-      <p className={styles.subtitle}>관람하실 전시회를 선택해주세요.</p>
-      
-      <ul className={styles.list}>
-        {exhibitions.map(([id, config]) => (
-          <li key={id}>
-            <Link href={`/${id}`} className={styles.link}>
-              <span className={styles.exhibitionTitle}>{config.title}</span>
-              <span className={styles.arrow}>→</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
+    return (
+        <div className={styles.container}>
+            <h1>발표회 리스트</h1>
+            <ul className={styles.list}>
+                {exhibitions.map((ex) => (
+                    <li key={ex.id} className={styles.listItem}>
+                        <Link href={`/${ex.slug}`} className={styles.link}>
+                            {ex.name.toUpperCase()} 발표회
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
 }

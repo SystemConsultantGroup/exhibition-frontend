@@ -1,9 +1,72 @@
-export interface Project {
-  id: string;
-  title: string;
-  thumbnail: string;
-  student: string;
-  professor: string;
-  description: string;
-  youtubeId: string;
+// 공통 페이지네이션 응답
+export interface PaginationResponse<T> {
+    items: T[];
+    page: number;
+    pageSize: number;
+    total: number;
+}
+
+// 전시 (Exhibition)
+export interface Exhibition {
+    id: string;
+    slug: string;
+    name: string;
+    description?: string;
+    logoMediaId?: string;
+    popupEnabled?: boolean;
+    popupImageMediaId?: string;
+    popupUrl?: string;
+    introTitle?: string;
+    introDescription?: string;
+    introVideoMediaId?: string;
+}
+
+// 카테고리 (Category)
+export interface Category {
+    id: string;
+    exhibitionId: string;
+    name: string;
+}
+
+// 항목 (Item) - 기존 Project에 해당
+export interface Item {
+    id: string;
+    exhibitionId: string;
+    categoryId: string;
+    eventPeriodId?: string;
+    title: string;
+    description?: string;
+    participantNames: string; // 쉼표로 구분된 참여자 명단
+    advisorNames?: string; // 쉼표로 구분된 지도교수 명단
+    thumbnailMediaId?: string;
+    posterMediaId?: string;
+    presentationVideoMediaId?: string;
+}
+
+// 게시판 (Board) - 기존 Notice에 해당
+export interface Board {
+    id: string;
+    exhibitionId: string;
+    title: string;
+    content?: string;
+    attachmentMediaIds?: string[];
+    authorUserId?: string;
+    createdAt: string;
+    updatedAt: string;
+}
+
+// 분류 (Classification)
+export interface Classification {
+    id: string;
+    exhibitionId: string;
+    name: string;
+}
+
+// 이벤트 기간 (Event Period)
+export interface EventPeriod {
+    id: string;
+    exhibitionId: string;
+    name: string;
+    startTime: string;
+    endTime: string;
 }
