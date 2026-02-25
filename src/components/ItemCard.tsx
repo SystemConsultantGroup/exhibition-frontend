@@ -1,19 +1,22 @@
 import Link from "next/link";
 import Image from "next/image";
 import styles from "@/styles/Exhibition.module.css";
-import { Item } from "@/types";
-import { getMediaUrl } from "@/config/api";
+import { Item, EventPeriod } from "@/types";
+import { getMediaUrl } from "@/lib/api";
+import { HeartIcon } from "./Icons";
 
 interface ItemCardProps {
     item: Item;
     href: string;
     showAdvisor?: boolean;
+    eventPeriod?: EventPeriod;
 }
 
 export default function ItemCard({
     item,
     href,
     showAdvisor = false,
+    eventPeriod,
 }: ItemCardProps) {
     return (
         <Link href={href} className={styles.card}>
@@ -34,7 +37,7 @@ export default function ItemCard({
             <div className={styles.cardInfo}>
                 <div className={styles.cardTitle}>{item.title}</div>
                 <div className={styles.cardMeta}>
-                    {item.participantNames.replace(",", "")}
+                    {item.participantNames.replace("^,", "")}
                     {showAdvisor && item.advisorNames && (
                         <>
                             <br />
@@ -43,6 +46,13 @@ export default function ItemCard({
                             </span>
                         </>
                     )}
+                </div>
+                {eventPeriod && (
+                    <div className={styles.eventPeriod}>{eventPeriod.name}</div>
+                )}
+                <div className={styles.cardStats}>
+                    <HeartIcon />
+                    <span>{item.likes}</span>
                 </div>
             </div>
         </Link>

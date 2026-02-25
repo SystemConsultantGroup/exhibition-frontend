@@ -1,5 +1,13 @@
-import { API_BASE_URL } from "@/config/api";
-import { PaginationResponse, Exhibition, Category, Item, Board } from "@/types";
+import { API_BASE_URL } from "@/config";
+import {
+    PaginationResponse,
+    Exhibition,
+    Category,
+    Item,
+    Board,
+    EventPeriod,
+    Classification,
+} from "@/types";
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
     const res = await fetch(url, {
@@ -48,6 +56,23 @@ export async function getCategoryBySlug(
     return items.find((c) => c.name === decodedSlug || c.id === decodedSlug);
 }
 
+export async function getClassifications(
+    exhibitionId: string,
+    init?: RequestInit,
+) {
+    return fetchJson<PaginationResponse<Classification>>(
+        `${API_BASE_URL}/classifications?exhibitionId=${exhibitionId}`,
+        init,
+    );
+}
+
+export async function getClassification(id: string, init?: RequestInit) {
+    return fetchJson<Classification>(
+        `${API_BASE_URL}/classifications/${id}`,
+        init,
+    );
+}
+
 export async function getItems(
     exhibitionId: string,
     categoryId?: string,
@@ -68,3 +93,27 @@ export async function getBoards(exhibitionId: string, init?: RequestInit) {
         init,
     );
 }
+
+export async function getBoard(id: string, init?: RequestInit) {
+    return fetchJson<Board>(`${API_BASE_URL}/boards/${id}`, init);
+}
+
+export async function getEventPeriods(
+    exhibitionId: string,
+    init?: RequestInit,
+) {
+    return fetchJson<PaginationResponse<EventPeriod>>(
+        `${API_BASE_URL}/event-periods?exhibitionId=${exhibitionId}`,
+        init,
+    );
+}
+
+export async function getEventPeriod(id: string, init?: RequestInit) {
+    return fetchJson<EventPeriod>(`${API_BASE_URL}/event-periods/${id}`, init);
+}
+
+// 미디어 ID를 통해 전체 URL 생성
+export const getMediaUrl = (mediaId?: string | null) => {
+    if (!mediaId) return undefined;
+    return `${API_BASE_URL}/media/${mediaId}`;
+};
