@@ -7,18 +7,83 @@ import {
     Board,
     EventPeriod,
     Classification,
+    User,
+    UserRegistration,
+    TokenResponse,
+    KakaoLoginRequest,
+    RefreshTokenRequest,
 } from "@/types";
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
     const res = await fetch(url, {
-        // 기본값은 no-store (SSR)로 설정하되, 외부에서 덮어쓸 수 있게 함
         cache: "no-store",
         ...init,
+        headers: {
+            "Content-Type": "application/json",
+            ...init?.headers,
+        },
     });
     if (!res.ok) {
         throw new Error(`Failed to fetch ${url}: ${res.statusText}`);
     }
     return res.json();
+}
+
+async function fetchEmpty(url: string, init?: RequestInit): Promise<void> {
+    const res = await fetch(url, {
+        cache: "no-store",
+        ...init,
+        headers: {
+            "Content-Type": "application/json",
+            ...init?.headers,
+        },
+    });
+    if (!res.ok) {
+        throw new Error(`Failed to fetch ${url}: ${res.statusText}`);
+    }
+}
+
+export async function kakaoLogin(request: KakaoLoginRequest, init?: RequestInit) {
+    return fetchJson<TokenResponse>(`${API_BASE_URL}/auth/kakao/login`, {
+        method: "POST",
+        body: JSON.stringify(request),
+        ...init,
+    });
+}
+
+export async function refreshToken(
+    request: RefreshTokenRequest,
+    init?: RequestInit,
+) {
+    return fetchJson<TokenResponse>(`${API_BASE_URL}/auth/refresh`, {
+        method: "POST",
+        body: JSON.stringify(request),
+        ...init,
+    });
+}
+
+export async function registerUser(
+    request: UserRegistration,
+    token: string,
+    init?: RequestInit,
+) {
+    return fetchEmpty(`${API_BASE_URL}/auth/register`, {
+        method: "POST",
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(request),
+        ...init,
+    });
+}
+
+export async function getMyInfo(token: string, init?: RequestInit) {
+    return fetchJson<User>(`${API_BASE_URL}/users/me`, {
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+        ...init,
+    });
 }
 
 export async function getExhibitions(q?: string, init?: RequestInit) {
@@ -73,18 +138,73 @@ export async function getClassification(id: string, init?: RequestInit) {
     );
 }
 
+export interface GetItemsParams {
+    exhibitionId: string;
+    categoryId?: string;
+    eventPeriodId?: string;
+    classificationId?: string;
+    q?: string;
+    page?: number;
+    size?: number;
+    sort?: string;
+}
+
 export async function getItems(
-    exhibitionId: string,
-    categoryId?: string,
+    {
+        exhibitionId,
+        categoryId,
+        eventPeriodId,
+        classificationId,
+        q,
+        page,
+        size,
+        sort,
+    }: GetItemsParams,
     init?: RequestInit,
 ) {
-    let url = `${API_BASE_URL}/items?exhibitionId=${exhibitionId}`;
-    if (categoryId) url += `&categoryId=${categoryId}`;
+    const params = new URLSearchParams({ exhibitionId });
+    if (categoryId) params.append("categoryId", categoryId);
+    if (eventPeriodId) params.append("eventPeriodId", eventPeriodId);
+    if (classificationId) params.append("classificationId", classificationId);
+    if (q) params.append("q", q);
+    if (page) params.append("page", page.toString());
+    if (size) params.append("size", size.toString());
+    if (sort) params.append("sort", sort);
+
+    const url = `${API_BASE_URL}/items?${params.toString()}`;
     return fetchJson<PaginationResponse<Item>>(url, init);
 }
 
 export async function getItem(id: string, init?: RequestInit) {
     return fetchJson<Item>(`${API_BASE_URL}/items/${id}`, init);
+}
+
+export async function likeItem(
+    itemId: string,
+    token: string,
+    init?: RequestInit,
+) {
+    return fetchEmpty(`${API_BASE_URL}/items/${itemId}/like`, {
+        method: "POST",
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+        ...init,
+    });
+}
+
+export async function unlikeItem(
+    itemId: string,
+    token: string,
+    init?: RequestInit,
+) {
+    return fetchEmpty(`${API_BASE_URL}/items/${itemId}/like`, {
+        method: "DELETE",
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+        ...init,
+    });
 }
 
 export async function getBoards(exhibitionId: string, init?: RequestInit) {
