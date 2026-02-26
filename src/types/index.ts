@@ -33,6 +33,8 @@ export interface Item {
     id: string;
     exhibitionId: string;
     categoryId: string;
+    classificationId?: string;
+    classification?: Classification;
     eventPeriodId?: string;
     title: string;
     description?: string;
@@ -41,6 +43,13 @@ export interface Item {
     thumbnailMediaId?: string;
     posterMediaId?: string;
     presentationVideoMediaId?: string;
+    likes: number;
+}
+
+// 미디어 (Media)
+export interface Media {
+    id: string;
+    fileName: string;
 }
 
 // 게시판 (Board) - 기존 Notice에 해당
@@ -50,6 +59,7 @@ export interface Board {
     title: string;
     content?: string;
     attachmentMediaIds?: string[];
+    attachmentMedias?: Media[];
     authorUserId?: string;
     createdAt: string;
     updatedAt: string;

@@ -5,7 +5,7 @@
 .header {
     margin-bottom: 40px;
     border-bottom: 1px solid var(--border-color);
-    padding-bottom: 20px;
+    padding-bottom: 10px;
 }
 
 .title {
@@ -78,4 +78,35 @@
     align-items: center;
     justify-content: center;
     color: var(--text-secondary-color);
+}
+
+.descriptionSection {
+    width: 100%;
+    margin-bottom: 40px;
+}
+
+.category {
+    font-weight: bold;
+}
+
+.clickableMeta:hover {
+    text-decoration: underline;
+    color: var(--primary-color);
+}
+
+.metaRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+}
+
+.listButton {
+    font-size: 1.1rem;
+    color: var(--text-secondary-color);
+}
+
+.listButton:hover {
+    text-decoration: underline;
+    color: var(--primary-color);
 }
