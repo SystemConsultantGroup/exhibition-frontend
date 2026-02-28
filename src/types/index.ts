@@ -6,6 +6,46 @@ export interface PaginationResponse<T> {
     total: number;
 }
 
+// 인증 (Auth)
+export interface KakaoLoginRequest {
+    code: string;
+}
+
+export interface TokenResponse {
+    accessToken: string;
+    refreshToken: string;
+    tokenType: string;
+    accessTokenExpiresIn: number;
+    refreshTokenExpiresIn: number;
+    registrationRequired: boolean;
+}
+
+export interface RefreshTokenRequest {
+    refreshToken: string;
+}
+
+export type UserType = "VISITOR" | "STUDENT" | "STAFF" | "PROFESSOR";
+
+export interface UserRegistration {
+    userType: UserType;
+    name: string;
+    email: string;
+    department: string;
+    phoneNumber: string;
+    studentNumber?: string;
+}
+
+// 사용자 (User)
+export interface User {
+    role: UserType;
+    name: string;
+    email: string;
+    department?: string;
+    phoneNumber?: string;
+    studentNumber?: string;
+    registrationCompleted: boolean;
+}
+
 // 전시 (Exhibition)
 export interface Exhibition {
     id: string;
@@ -34,11 +74,11 @@ export interface Item {
     exhibitionId: string;
     categoryId: string;
     classificationId?: string;
-    classification?: Classification;
     eventPeriodId?: string;
     title: string;
     description?: string;
     participantNames: string; // 쉼표로 구분된 참여자 명단
+    participantEmails: string; // 쉼표로 구분된 발표자 이메일 명단
     advisorNames?: string; // 쉼표로 구분된 지도교수 명단
     thumbnailMediaId?: string;
     posterMediaId?: string;
