@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Item, Category, EventPeriod } from "@/types";
-import ItemCard from "./ItemCard";
+import ItemCard from "@/components/ItemCard";
 import styles from "@/styles/Exhibition.module.css";
 
 interface RecentWorksProps {
@@ -46,22 +46,25 @@ export default function RecentWorks({
 
     return (
         <section className={styles.mainSection}>
-            <h2 className={styles.sectionTitle}>최근 작품</h2>
+            <div className={styles.titleContainer}>
+                <h2 className={styles.sectionTitle}>최근 작품</h2>
+                {/* <SortControls /> */}
+            </div>
+
             <div className={styles.grid}>
                 {visibleItems.map((item) => {
                     const categorySlug = categoryMap[item.categoryId]
                         ? encodeURIComponent(categoryMap[item.categoryId])
                         : item.categoryId;
+                    const eventPeriod = item.eventPeriodId
+                        ? eventPeriodMap[item.eventPeriodId]
+                        : undefined;
                     return (
                         <ItemCard
                             key={item.id}
                             item={item}
                             href={`/${exhibitionSlug}/${categorySlug}/${item.id}`}
-                            eventPeriod={
-                                item.eventPeriodId
-                                    ? eventPeriodMap[item.eventPeriodId]
-                                    : undefined
-                            }
+                            eventPeriod={eventPeriod}
                         />
                     );
                 })}

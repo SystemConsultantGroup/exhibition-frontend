@@ -43,7 +43,10 @@ async function fetchEmpty(url: string, init?: RequestInit): Promise<void> {
     }
 }
 
-export async function kakaoLogin(request: KakaoLoginRequest, init?: RequestInit) {
+export async function kakaoLogin(
+    request: KakaoLoginRequest,
+    init?: RequestInit,
+) {
     return fetchJson<TokenResponse>(`${API_BASE_URL}/auth/kakao/login`, {
         method: "POST",
         body: JSON.stringify(request),
@@ -94,10 +97,15 @@ export async function getExhibitions(q?: string, init?: RequestInit) {
     );
 }
 
-// 슬러그(URL 경로)로 전시회 찾기 (API가 지원하지 않으면 목록에서 검색)
+// 슬러그(URL 경로)로 전시회 찾기
 export async function getExhibitionBySlug(slug: string, init?: RequestInit) {
+    // slug 검색 기능이 정상작동 하지 않아 undefined로 회피
+    // 빈 array를 반환해서 검색이 되지 않음
+    // 지금 수정하면 심각한 문제를 초래할 수 있음
     const { items } = await getExhibitions(undefined, init);
-    return items.find((e) => e.slug === slug || e.name === slug);
+    return items.find(
+        (e) => e.slug === slug || e.name === decodeURIComponent(slug),
+    );
 }
 
 export async function getExhibition(id: string, init?: RequestInit) {
@@ -150,29 +158,49 @@ export interface GetItemsParams {
 }
 
 export async function getItems(
-    {
-        exhibitionId,
-        categoryId,
-        eventPeriodId,
-        classificationId,
-        q,
-        page,
-        size,
-        sort,
-    }: GetItemsParams,
+    exhibitionId: string,
+    categoryId?: string,
+    eventPeriodId?: string,
+    classificationId?: string,
+    q?: string,
+    page?: number,
+    size?: number,
+    sort?: string,
     init?: RequestInit,
 ) {
-    const params = new URLSearchParams({ exhibitionId });
-    if (categoryId) params.append("categoryId", categoryId);
-    if (eventPeriodId) params.append("eventPeriodId", eventPeriodId);
-    if (classificationId) params.append("classificationId", classificationId);
-    if (q) params.append("q", q);
-    if (page) params.append("page", page.toString());
-    if (size) params.append("size", size.toString());
-    if (sort) params.append("sort", sort);
+    const query = new URLSearchParams();
+    query.append("exhibitionId", exhibitionId);
+    if (categoryId) query.append("categoryId", categoryId);
+    if (eventPeriodId) query.append("eventPeriodId", eventPeriodId);
+    if (classificationId) query.append("classificationId", classificationId);
+    if (q) query.append("q", q);
+    if (page !== undefined) query.append("page", page.toString());
+    if (size !== undefined) query.append("size", size.toString());
+    if (sort) query.append("sort", sort);
 
-    const url = `${API_BASE_URL}/items?${params.toString()}`;
-    return fetchJson<PaginationResponse<Item>>(url, init);
+    return fetchJson<PaginationResponse<Item>>(
+        `${API_BASE_URL}/items?${query.toString()}`,
+        init,
+    );
+}
+
+export async function getItemsByQuery(
+    exhibitionId: string,
+    q: string,
+    eventPeriodId?: string,
+    init?: RequestInit,
+) {
+    return getItems(
+        exhibitionId,
+        undefined,
+        eventPeriodId,
+        undefined,
+        q,
+        undefined,
+        undefined,
+        undefined,
+        init,
+    );
 }
 
 export async function getItem(id: string, init?: RequestInit) {

@@ -37,13 +37,13 @@ export interface UserRegistration {
 
 // 사용자 (User)
 export interface User {
-    id: string;
-    userType: UserType;
+    role: UserType;
     name: string;
     email: string;
     department?: string;
     phoneNumber?: string;
     studentNumber?: string;
+    registrationCompleted: boolean;
 }
 
 // 전시 (Exhibition)
@@ -74,7 +74,6 @@ export interface Item {
     exhibitionId: string;
     categoryId: string;
     classificationId?: string;
-    classification?: Classification;
     eventPeriodId?: string;
     title: string;
     description?: string;

@@ -1,11 +1,6 @@
-import "@/styles/globals.css";
-import type { Metadata } from "next";
+"use client";
 
-// TODO: 메타데이터 사이트마다 변경해야함
-export const metadata: Metadata = {
-    title: "Exhibition Site",
-    description: "SKKU Exhibition Site",
-};
+import "@/styles/globals.css";
 
 export default function RootLayout({
     children,
