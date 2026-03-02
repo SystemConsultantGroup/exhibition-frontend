@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { kakaoLogin } from "@/lib/api";
-import { TokenResponse } from "@/types";
+import LoadingPage from "@/components/LoadingPage";
 
 export default function KakaoLoginPage() {
     const searchParams = useSearchParams();
@@ -18,12 +18,16 @@ export default function KakaoLoginPage() {
                     localStorage.setItem("accessToken", token.accessToken);
                     localStorage.setItem("refreshToken", token.refreshToken);
 
+                    const redirectUrl =
+                        localStorage.getItem("redirectUrl") || "/";
+                    localStorage.removeItem("redirectUrl");
+
                     if (token.registrationRequired) {
-                        // TODO: Redirect to a proper registration page
-                        console.log("Registration required");
-                        router.push("/auth/register"); // Assuming a registration page exists
+                        // Preserve the redirect URL for after registration
+                        localStorage.setItem("redirectUrl", redirectUrl);
+                        router.push("/auth/register");
                     } else {
-                        router.push("/");
+                        router.push(redirectUrl);
                     }
                 })
                 .catch((e) => setError(e.message));
@@ -34,5 +38,5 @@ export default function KakaoLoginPage() {
         return <div>Error: {error}</div>;
     }
 
-    return <div>Loading...</div>;
+    return <LoadingPage />;
 }

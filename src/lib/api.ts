@@ -263,5 +263,5 @@ export async function getEventPeriod(id: string, init?: RequestInit) {
 // 미디어 ID를 통해 전체 URL 생성
 export const getMediaUrl = (mediaId?: string | null) => {
     if (!mediaId) return undefined;
-    return `${API_BASE_URL}/media/${mediaId}`;
+    return `${process.env.NEXT_PUBLIC_API_BASE_URL}/media/${mediaId}`;
 };

@@ -8,11 +8,11 @@ import { SearchIcon } from "./Icons";
 import { getMyInfo } from "@/lib/api";
 import { User } from "@/types";
 import { useEffect, useState, FormEvent } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { useRouter, useParams, usePathname } from "next/navigation";
 
 interface NavbarProps {
     exhibitionName?: string;
-    categories: Category[];
+    categories?: Category[];
 }
 
 export default function Navbar({ categories, exhibitionName }: NavbarProps) {
@@ -22,6 +22,7 @@ export default function Navbar({ categories, exhibitionName }: NavbarProps) {
     const exhibitionSlug = params.exhibition;
     const [user, setUser] = useState<User | null>(null);
     const [kakaoLoginUrl, setKakaoLoginUrl] = useState("");
+    const pathname = usePathname();
 
     useEffect(() => {
         if (typeof window !== "undefined") {
@@ -61,27 +62,34 @@ export default function Navbar({ categories, exhibitionName }: NavbarProps) {
         window.location.reload();
     };
 
+    const handleLogin = () => {
+        localStorage.setItem("redirectUrl", pathname);
+        window.location.href = kakaoLoginUrl;
+    };
+
     return (
         <nav className={styles.navbar}>
             <div className={styles.container}>
                 <div className={styles.logo}>
                     <Link href={`/${exhibitionSlug || ""}`}>
-                        {exhibitionName || exhibitionSlug}
+                        {exhibitionName || exhibitionSlug || "Home"}
                     </Link>
                 </div>
                 <div className={styles.navbarRight}>
-                    <form onSubmit={handleSearch} className={styles.searchBar}>
-                        <input
-                            type="text"
-                            placeholder="검색..."
-                            className={styles.searchInput}
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                        <button type="submit" className={styles.searchButton}>
-                            <SearchIcon />
-                        </button>
-                    </form>
+                    {exhibitionSlug && (
+                        <form onSubmit={handleSearch} className={styles.searchBar}>
+                            <input
+                                type="text"
+                                placeholder="검색..."
+                                className={styles.searchInput}
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                            />
+                            <button type="submit" className={styles.searchButton}>
+                                <SearchIcon />
+                            </button>
+                        </form>
+                    )}
                     {user ? (
                         <div className={styles.userSection}>
                             <span className={styles.userName}>{user.name}</span>
@@ -93,29 +101,29 @@ export default function Navbar({ categories, exhibitionName }: NavbarProps) {
                             </button>
                         </div>
                     ) : (
-                        <a href={kakaoLoginUrl}>
-                            <button className={styles.loginButton}>
-                                로그인
-                            </button>
-                        </a>
+                        <button onClick={handleLogin} className={styles.loginButton} disabled={!kakaoLoginUrl}>
+                            로그인
+                        </button>
                     )}
                 </div>
             </div>
-            <div className={styles.menuContainer}>
-                <ul className={styles.menu}>
-                    {categories.map((cat) => (
-                        <li key={cat.id} className={styles.menuItem}>
-                            <Link
-                                href={`/${exhibitionSlug || ""}/${encodeURIComponent(
-                                    cat.name,
-                                )}`}
-                            >
-                                {cat.name}
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
-            </div>
+            {categories && categories.length > 0 && (
+                <div className={styles.menuContainer}>
+                    <ul className={styles.menu}>
+                        {categories.map((cat) => (
+                            <li key={cat.id} className={styles.menuItem}>
+                                <Link
+                                    href={`/${exhibitionSlug || ""}/${encodeURIComponent(
+                                        cat.name,
+                                    )}`}
+                                >
+                                    {cat.name}
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
         </nav>
     );
 }

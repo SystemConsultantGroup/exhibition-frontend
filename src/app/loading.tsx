@@ -1,9 +1,5 @@
-import styles from "@/styles/Loading.module.css";
+import LoadingPage from "@/components/LoadingPage";
 
 export default function Loading() {
-    return (
-        <div className={styles.container}>
-            <div className={styles.spinner}></div>
-        </div>
-    );
+    return <LoadingPage />;
 }

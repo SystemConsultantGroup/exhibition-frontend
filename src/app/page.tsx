@@ -12,7 +12,7 @@ export default async function HomePage() {
                 {exhibitions.map((ex) => (
                     <li key={ex.id} className={styles.listItem}>
                         <Link href={`/${ex.slug}`} className={styles.link}>
-                            {ex.name.toUpperCase()} 발표회
+                            {ex.name.toUpperCase()}
                         </Link>
                     </li>
                 ))}

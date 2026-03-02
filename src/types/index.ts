@@ -84,6 +84,7 @@ export interface Item {
     posterMediaId?: string;
     presentationVideoMediaId?: string;
     likes: number;
+    isLike?: boolean;
 }
 
 // 미디어 (Media)

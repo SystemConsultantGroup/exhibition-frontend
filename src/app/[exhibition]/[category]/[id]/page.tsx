@@ -1,15 +1,15 @@
+import LikeButton from "@/components/LikeButton";
 import {
     getItem,
     getMediaUrl,
     getExhibitionBySlug,
     getEventPeriods,
-    getClassifications,
 } from "@/lib/api";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import styles from "@/styles/Detail.module.css";
-import { Classification, EventPeriod, Exhibition, Item } from "@/types";
+import { EventPeriod, Exhibition, Item } from "@/types";
 
 export default async function DetailPage({
     params,
@@ -74,14 +74,21 @@ export default async function DetailPage({
                     </Link>
                 </div>
                 <h1 className={styles.title}>{item.title}</h1>
-                <div className={styles.meta}>
-                    <span>{item.participantNames.replace("^,", "")}</span>
-                    {item.advisorNames && (
-                        <>
-                            <span className={styles.separator}>|</span>
-                            <span>지도교수: {item.advisorNames}</span>
-                        </>
-                    )}
+                <div className={styles.metaRow}>
+                    <div className={styles.meta}>
+                        <span>{item.participantNames.replace("^,", "")}</span>
+                        {item.advisorNames && (
+                            <>
+                                <span className={styles.separator}>|</span>
+                                <span>지도교수: {item.advisorNames}</span>
+                            </>
+                        )}
+                    </div>
+                    <LikeButton
+                        itemId={item.id}
+                        initialLikes={item.likes}
+                        initialIsLiked={item.isLike || false}
+                    />
                 </div>
             </header>
 
