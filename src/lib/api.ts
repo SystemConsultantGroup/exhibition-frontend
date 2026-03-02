@@ -166,6 +166,7 @@ export async function getItems(
     page?: number,
     size?: number,
     sort?: string,
+    token?: string,
     init?: RequestInit,
 ) {
     const query = new URLSearchParams();
@@ -178,9 +179,17 @@ export async function getItems(
     if (size !== undefined) query.append("size", size.toString());
     if (sort) query.append("sort", sort);
 
+    const headers: HeadersInit = {};
+    if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+    }
+
     return fetchJson<PaginationResponse<Item>>(
         `${API_BASE_URL}/items?${query.toString()}`,
-        init,
+        {
+            ...init,
+            headers,
+        },
     );
 }
 
@@ -188,6 +197,7 @@ export async function getItemsByQuery(
     exhibitionId: string,
     q: string,
     eventPeriodId?: string,
+    token?: string,
     init?: RequestInit,
 ) {
     return getItems(
@@ -199,12 +209,21 @@ export async function getItemsByQuery(
         undefined,
         undefined,
         undefined,
+        token,
         init,
     );
 }
 
-export async function getItem(id: string, init?: RequestInit) {
-    return fetchJson<Item>(`${API_BASE_URL}/items/${id}`, init);
+export async function getItem(id: string, token?: string, init?: RequestInit) {
+    const headers: HeadersInit = {};
+    if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+    }
+
+    return fetchJson<Item>(`${API_BASE_URL}/items/${id}`, {
+        ...init,
+        headers,
+    });
 }
 
 export async function likeItem(

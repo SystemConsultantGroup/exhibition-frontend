@@ -9,6 +9,7 @@ export interface PaginationResponse<T> {
 // 인증 (Auth)
 export interface KakaoLoginRequest {
     code: string;
+    redirectUri?: string;
 }
 
 export interface TokenResponse {
@@ -84,7 +85,7 @@ export interface Item {
     posterMediaId?: string;
     presentationVideoMediaId?: string;
     likes: number;
-    isLike?: boolean;
+    isLike: boolean;
 }
 
 // 미디어 (Media)

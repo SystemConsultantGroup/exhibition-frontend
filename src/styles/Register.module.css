@@ -69,3 +69,20 @@
     text-align: center;
     margin-top: 10px;
 }
+
+.buttonGroup {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.backButton {
+    background-color: #f0f0f0;
+    color: #333;
+    border-color: #ccc;
+}
+
+.backButton:hover {
+    background-color: #e0e0e0;
+}

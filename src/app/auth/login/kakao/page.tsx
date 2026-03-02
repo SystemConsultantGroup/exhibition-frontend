@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { kakaoLogin } from "@/lib/api";
 import LoadingPage from "@/components/LoadingPage";
+import { KAKAO_REDIRECT_URI } from "@/config";
 
 export default function KakaoLoginPage() {
     const searchParams = useSearchParams();
@@ -13,7 +14,10 @@ export default function KakaoLoginPage() {
     useEffect(() => {
         const code = searchParams.get("code");
         if (code) {
-            kakaoLogin({ code })
+            kakaoLogin({
+                code,
+                redirectUri: `${window.location.origin}${KAKAO_REDIRECT_URI}`,
+            })
                 .then((token) => {
                     localStorage.setItem("accessToken", token.accessToken);
                     localStorage.setItem("refreshToken", token.refreshToken);
