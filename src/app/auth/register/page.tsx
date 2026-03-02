@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, notFound } from "next/navigation";
-import { registerUser } from "@/lib/api";
+import { registerUser, getMyInfo } from "@/lib/api";
 import { UserRegistration } from "@/types";
 import styles from "@/styles/Register.module.css";
+import LoadingPage from "@/components/LoadingPage";
 
 export default function RegisterPage() {
     const router = useRouter();
@@ -17,13 +18,33 @@ export default function RegisterPage() {
         studentNumber: "",
     });
     const [error, setError] = useState<string | null>(null);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const token = localStorage.getItem("accessToken");
         if (!token) {
             notFound();
+            return;
         }
+
+        getMyInfo(token)
+            .then((user) => {
+                setFormData({
+                    userType: user.userType || "VISITOR",
+                    name: user.name || "",
+                    email: user.email || "",
+                    department: user.department || "",
+                    phoneNumber: user.phoneNumber || "",
+                    studentNumber: user.studentNumber || "",
+                });
+            })
+            .catch((err) => {
+                console.error("Failed to fetch user info:", err);
+                // Even if it fails, show the form
+            })
+            .finally(() => {
+                setLoading(false);
+            });
     }, []);
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -64,6 +85,10 @@ export default function RegisterPage() {
         localStorage.removeItem("redirectUrl");
         router.push(redirectUrl);
     };
+
+    if (loading) {
+        return <LoadingPage />;
+    }
 
     return (
         <div className={styles.container}>
