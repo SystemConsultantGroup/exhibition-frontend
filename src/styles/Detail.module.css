@@ -110,3 +110,35 @@
     text-decoration: underline;
     color: var(--primary-color);
 }
+
+.likeContainer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.likeButton {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    color: var(--text-secondary-color);
+}
+
+.likeButton svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+}
+
+.likeButton.liked {
+    color: var(--primary-color);
+}
+
+.error {
+    color: #d93025;
+    font-size: 0.9rem;
+    margin-left: 10px;
+}

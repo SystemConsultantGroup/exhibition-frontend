@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { registerUser } from "@/lib/api";
 import { UserRegistration, UserType } from "@/types";
+import styles from "@/styles/Register.module.css";
 
 export default function RegisterPage() {
     const router = useRouter();
@@ -32,7 +33,9 @@ export default function RegisterPage() {
 
         try {
             await registerUser(formData, token);
-            router.push("/"); // Redirect to home on successful registration
+            const redirectUrl = localStorage.getItem("redirectUrl") || "/";
+            localStorage.removeItem("redirectUrl");
+            router.push(redirectUrl);
         } catch (err) {
             setError(
                 err instanceof Error ? err.message : "An error occurred.",
@@ -50,27 +53,24 @@ export default function RegisterPage() {
     };
 
     return (
-        <div style={{ maxWidth: "500px", margin: "auto", padding: "20px" }}>
-            <h1>회원가입</h1>
-            <p>
-                카카오 로그인에 성공했지만, 추가 정보 입력이 필요합니다.
-            </p>
-            <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                <select name="userType" value={formData.userType} onChange={handleChange}>
+        <div className={styles.container}>
+            <h1 className={styles.title}>추가 정보 입력</h1>
+            <form onSubmit={handleSubmit} className={styles.form}>
+                <select name="userType" value={formData.userType} onChange={handleChange} className={styles.select}>
                     <option value="VISITOR">방문객</option>
                     <option value="STUDENT">학생</option>
                     <option value="STAFF">교직원</option>
                     <option value="PROFESSOR">교수</option>
                 </select>
-                <input type="text" name="name" placeholder="이름" value={formData.name} onChange={handleChange} required />
-                <input type="email" name="email" placeholder="이메일" value={formData.email} onChange={handleChange} required />
-                <input type="text" name="department" placeholder="학과" value={formData.department} onChange={handleChange} />
-                <input type="tel" name="phoneNumber" placeholder="전화번호" value={formData.phoneNumber} onChange={handleChange} />
+                <input type="text" name="name" placeholder="이름" value={formData.name} onChange={handleChange} required className={styles.input} />
+                <input type="email" name="email" placeholder="이메일" value={formData.email} onChange={handleChange} required className={styles.input} />
+                <input type="text" name="department" placeholder="학과" value={formData.department} onChange={handleChange} className={styles.input} />
+                <input type="tel" name="phoneNumber" placeholder="전화번호" value={formData.phoneNumber} onChange={handleChange} className={styles.input} />
                 {formData.userType === "STUDENT" && (
-                    <input type="text" name="studentNumber" placeholder="학번" value={formData.studentNumber} onChange={handleChange} />
+                    <input type="text" name="studentNumber" placeholder="학번" value={formData.studentNumber} onChange={handleChange} className={styles.input} />
                 )}
-                {error && <p style={{ color: "red" }}>{error}</p>}
-                <button type="submit" disabled={loading}>
+                {error && <p className={styles.error}>{error}</p>}
+                <button type="submit" disabled={loading} className={styles.button}>
                     {loading ? "등록 중..." : "등록하기"}
                 </button>
             </form>

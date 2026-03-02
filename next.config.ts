@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-
+console.log("API_BASE_URL:", process.env.NEXT_PUBLIC_API_BASE_URL);
 const nextConfig: NextConfig = {
     images: {
         remotePatterns: [
@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
             {
                 protocol: "https",
                 hostname: "exhibition.scg.skku.ac.kr",
+            },
+            {
+                protocol: "http",
+                hostname: "localhost",
             },
         ],
     },
