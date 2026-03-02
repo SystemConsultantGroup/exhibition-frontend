@@ -40,7 +40,9 @@ jobs:
           password: ${{ secrets.DOCKER_PASSWORD }}
       - name: env 파일 생성
         run: |
-          echo NEXT_PUBLIC_API_ENDPOINT=${{secrets.API_ENDPOINT_PROD}} >> .env
+          echo NEXT_PUBLIC_API_BASE_URL=${{secrets.API_ENDPOINT_PROD}} >> .env
+          echo NEXT_PUBLIC_KAKAO_CLIENT_ID=${{secrets.KAKAO_CLIENT_ID}} >> .env
+          echo NEXT_PUBLIC_KAKAO_REDIRECT_URI=${{secrets.KAKAO_REDIRECT_URI}} >> .env
           echo NODE_TLS_REJECT_UNAUTHORIZED=0 >> .env
           cat .env
       - name: Docker 이미지 빌드+푸시
