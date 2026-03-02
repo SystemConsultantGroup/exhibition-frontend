@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { likeItem, unlikeItem } from "@/lib/api";
-import { HeartIcon } from "./Icons";
+import { HeartIcon, FilledHeartIcon } from "./Icons";
 import styles from "@/styles/Detail.module.css";
 
 interface LikeButtonProps {
@@ -11,11 +11,20 @@ interface LikeButtonProps {
     initialIsLiked: boolean;
 }
 
-export default function LikeButton({ itemId, initialLikes, initialIsLiked }: LikeButtonProps) {
+export default function LikeButton({
+    itemId,
+    initialLikes,
+    initialIsLiked,
+}: LikeButtonProps) {
     const [likes, setLikes] = useState(initialLikes);
-    const [isLiked, setIsLiked] = useState(initialIsLiked);
+    const [isLike, setIsLiked] = useState(initialIsLiked);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        setIsLiked(initialIsLiked);
+        setLikes(initialLikes);
+    }, [initialIsLiked, initialLikes]);
 
     const handleLike = async () => {
         if (loading) return;
@@ -30,7 +39,7 @@ export default function LikeButton({ itemId, initialLikes, initialIsLiked }: Lik
         setError(null);
 
         try {
-            if (isLiked) {
+            if (isLike) {
                 await unlikeItem(itemId, token);
                 setLikes((prev) => prev - 1);
                 setIsLiked(false);
@@ -41,13 +50,6 @@ export default function LikeButton({ itemId, initialLikes, initialIsLiked }: Lik
             }
         } catch (err) {
             setError(err instanceof Error ? err.message : "An error occurred.");
-            // Revert optimistic UI update on error
-            if (isLiked) {
-                setLikes((prev) => prev + 1);
-            } else {
-                setLikes((prev) => prev - 1);
-            }
-            setIsLiked((prev) => !prev);
         } finally {
             setLoading(false);
         }
@@ -58,9 +60,9 @@ export default function LikeButton({ itemId, initialLikes, initialIsLiked }: Lik
             <button
                 onClick={handleLike}
                 disabled={loading}
-                className={`${styles.likeButton} ${isLiked ? styles.liked : ""}`}
+                className={`${styles.likeButton} ${isLike ? styles.liked : ""}`}
             >
-                <HeartIcon />
+                {isLike ? <FilledHeartIcon /> : <HeartIcon />}
             </button>
             <span>{likes}</span>
             {error && <p className={styles.error}>{error}</p>}

@@ -3,7 +3,7 @@ import Image from "next/image";
 import styles from "@/styles/Exhibition.module.css";
 import { Item, EventPeriod } from "@/types";
 import { getMediaUrl } from "@/lib/api";
-import { HeartIcon } from "./Icons";
+import { HeartIcon, FilledHeartIcon } from "./Icons";
 
 interface ItemCardProps {
     item: Item;
@@ -51,7 +51,7 @@ export default function ItemCard({
                     <div className={styles.eventPeriod}>{eventPeriod.name}</div>
                 )}
                 <div className={styles.cardStats}>
-                    <HeartIcon />
+                    {item.isLike ? <FilledHeartIcon /> : <HeartIcon />}
                     <span>{item.likes}</span>
                 </div>
             </div>

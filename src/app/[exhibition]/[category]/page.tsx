@@ -1,3 +1,6 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import styles from "@/styles/Exhibition.module.css";
 import {
     getExhibitionBySlug,
@@ -5,44 +8,95 @@ import {
     getItems,
     getEventPeriods,
 } from "@/lib/api";
-import { notFound } from "next/navigation";
+import { notFound, useParams, useSearchParams } from "next/navigation";
 import ItemCard from "@/components/ItemCard";
-import { EventPeriod } from "@/types";
+import { Category, EventPeriod, Exhibition, Item } from "@/types";
 import FilterControls from "@/components/FilterControls";
 import SortControls from "@/components/SortControls";
+import LoadingPage from "@/components/LoadingPage";
 
-export default async function CategoryPage({
-    params,
-    searchParams,
-}: {
-    params: Promise<{ exhibition: string; category: string }>;
-    searchParams: Promise<{ eventPeriodId?: string; sort?: string }>;
-}) {
-    const { exhibition: exhibitionSlug, category: categorySlug } = await params;
-    const { eventPeriodId, sort } = await searchParams;
+export default function CategoryPage() {
+    const params = useParams();
+    const searchParams = useSearchParams();
+    const { exhibition: exhibitionSlug, category: categorySlug } = params;
+    const eventPeriodId = searchParams.get("eventPeriodId") || undefined;
+    const sort = searchParams.get("sort") || undefined;
 
-    const exhibition = await getExhibitionBySlug(exhibitionSlug);
-    if (!exhibition) return notFound();
+    const [exhibition, setExhibition] = useState<Exhibition | null>(null);
+    const [category, setCategory] = useState<Category | null>(null);
+    const [items, setItems] = useState<Item[]>([]);
+    const [allEventPeriods, setAllEventPeriods] = useState<EventPeriod[]>([]);
+    const [loading, setLoading] = useState(true);
 
-    const category = await getCategoryBySlug(exhibition.id, categorySlug);
-    if (!category) return notFound();
+    useEffect(() => {
+        const fetchData = async () => {
+            setLoading(true);
+            try {
+                console.log("Fetching exhibition data...");
+                const exhibitionData = await getExhibitionBySlug(
+                    exhibitionSlug as string,
+                );
+                console.log("Exhibition data:", exhibitionData);
+                if (!exhibitionData) {
+                    console.error("Exhibition not found");
+                    return notFound();
+                }
+                setExhibition(exhibitionData);
 
-    const [itemsResponse, eventPeriodsResponse] = await Promise.all([
-        getItems(
-            exhibition.id,
-            category.id,
-            eventPeriodId,
-            undefined,
-            undefined,
-            undefined,
-            1000,
-            sort,
-        ),
-        getEventPeriods(exhibition.id),
-    ]);
+                console.log("Fetching category data...");
+                const categoryData = await getCategoryBySlug(
+                    exhibitionData.id,
+                    categorySlug as string,
+                );
+                console.log("Category data:", categoryData);
+                if (!categoryData) {
+                    console.error("Category not found");
+                    return notFound();
+                }
+                setCategory(categoryData);
 
-    const items = itemsResponse.items;
-    const allEventPeriods = eventPeriodsResponse.items;
+                const token = localStorage.getItem("accessToken");
+                console.log("Access token:", token ? "Found" : "Not found");
+
+                console.log("Fetching items and event periods...");
+                const [itemsResponse, eventPeriodsResponse] = await Promise.all(
+                    [
+                        getItems(
+                            exhibitionData.id,
+                            categoryData.id,
+                            eventPeriodId,
+                            undefined,
+                            undefined,
+                            undefined,
+                            1000,
+                            sort,
+                            token || undefined,
+                        ),
+                        getEventPeriods(exhibitionData.id),
+                    ],
+                );
+                console.log("Items response:", itemsResponse);
+                console.log("Event periods response:", eventPeriodsResponse);
+
+                setItems(itemsResponse.items);
+                setAllEventPeriods(eventPeriodsResponse.items);
+            } catch (error) {
+                console.error("Failed to fetch data:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchData();
+    }, [exhibitionSlug, categorySlug, eventPeriodId, sort]);
+
+    if (loading) {
+        return <LoadingPage />;
+    }
+
+    if (!exhibition || !category) {
+        return notFound();
+    }
 
     const eventPeriodMap = allEventPeriods.reduce(
         (map, period) => {
@@ -60,7 +114,7 @@ export default async function CategoryPage({
                         {category.name.toUpperCase()}
                     </h2>
                     <div className={styles.controlsGroup}>
-                                                <FilterControls eventPeriods={allEventPeriods} />
+                        <FilterControls eventPeriods={allEventPeriods} />
                         <SortControls />
                     </div>
                 </div>

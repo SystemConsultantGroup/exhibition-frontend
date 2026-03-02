@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import LikeButton from "@/components/LikeButton";
 import {
     getItem,
@@ -5,44 +8,74 @@ import {
     getExhibitionBySlug,
     getEventPeriods,
 } from "@/lib/api";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import styles from "@/styles/Detail.module.css";
 import { EventPeriod, Exhibition, Item } from "@/types";
+import LoadingPage from "@/components/LoadingPage";
 
-export default async function DetailPage({
-    params,
-}: {
-    params: Promise<{ exhibition: string; category: string; id: string }>;
-}) {
-    const { exhibition: exhibitionSlug, category, id } = await params;
-    let item: Item;
-    let exhibition: Exhibition | undefined;
+export default function DetailPage() {
+    const params = useParams();
+    const { exhibition: exhibitionSlug, category, id } = params;
 
-    try {
-        [item, exhibition] = await Promise.all([
-            getItem(id),
-            getExhibitionBySlug(exhibitionSlug),
-        ]);
-    } catch {
-        return notFound();
+    const [item, setItem] = useState<Item | null>(null);
+    const [exhibition, setExhibition] = useState<Exhibition | null>(null);
+    const [eventPeriod, setEventPeriod] = useState<EventPeriod | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const [itemData, exhibitionData] = await Promise.all([
+                    getItem(id as string),
+                    getExhibitionBySlug(exhibitionSlug as string),
+                ]);
+
+                if (!itemData || !exhibitionData) {
+                    return notFound();
+                }
+
+                const eventPeriodsResponse = await getEventPeriods(
+                    exhibitionData.id,
+                );
+                const currentEventPeriod = eventPeriodsResponse.items.find(
+                    (ep: EventPeriod) => ep.id === itemData.eventPeriodId,
+                );
+
+                setItem(itemData);
+                setExhibition(exhibitionData);
+                setEventPeriod(currentEventPeriod || null);
+
+                // Fetch item data again with token to get correct like status
+                const token = localStorage.getItem("accessToken");
+                if (token) {
+                    const itemWithLikeStatus = await getItem(
+                        id as string,
+                        token,
+                    );
+                    setItem(itemWithLikeStatus);
+                }
+            } catch (error) {
+                console.error("Failed to fetch data:", error);
+                return notFound();
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchData();
+    }, [id, exhibitionSlug, category]);
+
+    if (loading) {
+        return <LoadingPage />;
     }
 
     if (!item || !exhibition) {
         return notFound();
     }
 
-    const [eventPeriodsResponse] = await Promise.all([
-        getEventPeriods(exhibition.id),
-    ]);
-
-    const eventPeriods = eventPeriodsResponse.items;
-    const eventPeriod = eventPeriods.find(
-        (ep: EventPeriod) => ep.id === item.eventPeriodId,
-    );
-
-    const categoryName = decodeURIComponent(category);
+    const categoryName = decodeURIComponent(category as string);
 
     return (
         <div className={`container ${styles.detailContainer}`}>
@@ -52,7 +85,7 @@ export default async function DetailPage({
                         <span className={styles.category}>
                             <Link
                                 href={`/${exhibitionSlug}/${encodeURIComponent(
-                                    category,
+                                    category as string,
                                 )}`}
                                 className={styles.clickableMeta}
                             >
@@ -87,7 +120,7 @@ export default async function DetailPage({
                     <LikeButton
                         itemId={item.id}
                         initialLikes={item.likes}
-                        initialIsLiked={item.isLike || false}
+                        initialIsLiked={item.isLike}
                     />
                 </div>
             </header>

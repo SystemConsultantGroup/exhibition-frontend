@@ -7,7 +7,7 @@ import { KAKAO_CLIENT_ID, KAKAO_REDIRECT_URI } from "@/config";
 import { SearchIcon } from "./Icons";
 import { getMyInfo } from "@/lib/api";
 import { User } from "@/types";
-import { useEffect, useState, FormEvent } from "react";
+import { useEffect, useState, FormEvent, useRef } from "react";
 import { useRouter, useParams, usePathname } from "next/navigation";
 
 interface NavbarProps {
@@ -23,6 +23,8 @@ export default function Navbar({ categories, exhibitionName }: NavbarProps) {
     const [user, setUser] = useState<User | null>(null);
     const [kakaoLoginUrl, setKakaoLoginUrl] = useState("");
     const pathname = usePathname();
+    const [showDropdown, setShowDropdown] = useState(false);
+    const dropdownRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         if (typeof window !== "undefined") {
@@ -40,12 +42,26 @@ export default function Navbar({ categories, exhibitionName }: NavbarProps) {
             getMyInfo(token)
                 .then(setUser)
                 .catch(() => {
-                    // Handle token expiration or invalid token
                     localStorage.removeItem("accessToken");
                     localStorage.removeItem("refreshToken");
                 });
         }
     }, []);
+
+    useEffect(() => {
+        function handleClickOutside(event: MouseEvent) {
+            if (
+                dropdownRef.current &&
+                !dropdownRef.current.contains(event.target as Node)
+            ) {
+                setShowDropdown(false);
+            }
+        }
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, [dropdownRef]);
 
     const handleSearch = (e: FormEvent) => {
         e.preventDefault();
@@ -58,13 +74,17 @@ export default function Navbar({ categories, exhibitionName }: NavbarProps) {
         localStorage.removeItem("accessToken");
         localStorage.removeItem("refreshToken");
         setUser(null);
-        // router.refresh(); would be better, but for simplicity, we use location.reload
+        setShowDropdown(false);
         window.location.reload();
     };
 
     const handleLogin = () => {
         localStorage.setItem("redirectUrl", pathname);
         window.location.href = kakaoLoginUrl;
+    };
+
+    const handleUserNameClick = () => {
+        setShowDropdown(!showDropdown);
     };
 
     return (
@@ -77,7 +97,10 @@ export default function Navbar({ categories, exhibitionName }: NavbarProps) {
                 </div>
                 <div className={styles.navbarRight}>
                     {exhibitionSlug && (
-                        <form onSubmit={handleSearch} className={styles.searchBar}>
+                        <form
+                            onSubmit={handleSearch}
+                            className={styles.searchBar}
+                        >
                             <input
                                 type="text"
                                 placeholder="검색..."
@@ -85,23 +108,45 @@ export default function Navbar({ categories, exhibitionName }: NavbarProps) {
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
-                            <button type="submit" className={styles.searchButton}>
+                            <button
+                                type="submit"
+                                className={styles.searchButton}
+                            >
                                 <SearchIcon />
                             </button>
                         </form>
                     )}
                     {user ? (
-                        <div className={styles.userSection}>
-                            <span className={styles.userName}>{user.name}</span>
+                        <div className={styles.userSection} ref={dropdownRef}>
                             <button
-                                onClick={handleLogout}
-                                className={styles.loginButton}
+                                onClick={handleUserNameClick}
+                                className={styles.userName}
                             >
-                                로그아웃
+                                {user.name}
                             </button>
+                            {showDropdown && (
+                                <div className={styles.dropdownMenu}>
+                                    <Link
+                                        href="/auth/register"
+                                        className={styles.dropdownItem}
+                                    >
+                                        Register
+                                    </Link>
+                                    <button
+                                        onClick={handleLogout}
+                                        className={styles.dropdownItem}
+                                    >
+                                        로그아웃
+                                    </button>
+                                </div>
+                            )}
                         </div>
                     ) : (
-                        <button onClick={handleLogin} className={styles.loginButton} disabled={!kakaoLoginUrl}>
+                        <button
+                            onClick={handleLogin}
+                            className={styles.loginButton}
+                            disabled={!kakaoLoginUrl}
+                        >
                             로그인
                         </button>
                     )}
