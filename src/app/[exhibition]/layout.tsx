@@ -19,11 +19,10 @@ export default async function ExhibitionLayout({
 
     return (
         <div className={styles.wrapper}>
-            <Navbar categories={categories} exhibitionName={exhibition?.name} />
+            <Navbar categories={categories} exhibition={exhibition} />
             <main className={styles.main}>{children}</main>
             <Footer />
             <FloatingButtons />
         </div>
     );
 }
-
