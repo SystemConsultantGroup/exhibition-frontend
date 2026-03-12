@@ -1,21 +1,23 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import styles from "@/styles/Navbar.module.css";
-import { Category } from "@/types";
+import { Category, Exhibition } from "@/types";
 import { KAKAO_CLIENT_ID, KAKAO_REDIRECT_URI } from "@/config";
 import { SearchIcon } from "./Icons";
-import { getMyInfo } from "@/lib/api";
+import { getMediaUrl, getMyInfo } from "@/lib/api";
 import { User } from "@/types";
 import { useEffect, useState, FormEvent, useRef } from "react";
 import { useRouter, useParams, usePathname } from "next/navigation";
+import { get } from "http";
 
 interface NavbarProps {
-    exhibitionName?: string;
+    exhibition?: Exhibition | null;
     categories?: Category[];
 }
 
-export default function Navbar({ categories, exhibitionName }: NavbarProps) {
+export default function Navbar({ categories, exhibition }: NavbarProps) {
     const [searchQuery, setSearchQuery] = useState("");
     const router = useRouter();
     const params = useParams();
@@ -87,12 +89,40 @@ export default function Navbar({ categories, exhibitionName }: NavbarProps) {
         setShowDropdown(!showDropdown);
     };
 
+    const logoText = (() => {
+        if (exhibition?.logoMediaId) {
+            const text = exhibition.name || exhibitionSlug;
+            if (typeof text === "string") {
+                return text.split(" ").slice(1).join(" ");
+            }
+        }
+        return exhibition?.name || exhibitionSlug || "Home";
+    })();
+
     return (
         <nav className={styles.navbar}>
             <div className={styles.container}>
                 <div className={styles.logo}>
-                    <Link href={`/${exhibitionSlug || ""}`}>
-                        {exhibitionName || exhibitionSlug || "Home"}
+                    <Link
+                        href={`/${exhibitionSlug || ""}`}
+                        className={styles.logoLink}
+                    >
+                        {exhibition?.logoMediaId && (
+                            <div className={styles.logoImageContainer}>
+                                <Image
+                                    src={
+                                        getMediaUrl(exhibition.logoMediaId) ||
+                                        ""
+                                    }
+                                    alt={exhibition.name}
+                                    fill
+                                    className={styles.logoImage}
+                                />
+                            </div>
+                        )}
+                        <span className={styles.logoText}>
+                            {logoText}
+                        </span>
                     </Link>
                 </div>
                 <div className={styles.navbarRight}>

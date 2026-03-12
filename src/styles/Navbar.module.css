@@ -22,14 +22,33 @@
 }
 
 .logo {
+}
+
+.logoLink {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--primary-color);
+}
+
+.logoImageContainer {
+    position: relative;
+    width: 150px;
+    height: 40px;
+    flex-shrink: 0;
+}
+
+.logoImage {
+    object-fit: contain;
+}
+
+.logoText {
     font-weight: bold;
     font-size: 1.2rem;
-    color: var(--primary-color);
-    flex-shrink: 1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    min-width: 100px;
 }
 
 .menuContainer {
