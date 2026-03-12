@@ -10,7 +10,6 @@ import { getMediaUrl, getMyInfo } from "@/lib/api";
 import { User } from "@/types";
 import { useEffect, useState, FormEvent, useRef } from "react";
 import { useRouter, useParams, usePathname } from "next/navigation";
-import { get } from "http";
 
 interface NavbarProps {
     exhibition?: Exhibition | null;
@@ -120,9 +119,7 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
                                 />
                             </div>
                         )}
-                        <span className={styles.logoText}>
-                            {logoText}
-                        </span>
+                        <span className={styles.logoText}>{logoText}</span>
                     </Link>
                 </div>
                 <div className={styles.navbarRight}>
