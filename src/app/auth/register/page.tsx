@@ -30,7 +30,7 @@ export default function RegisterPage() {
         getMyInfo(token)
             .then((user) => {
                 setFormData({
-                    userType: user.userType || "VISITOR",
+                    userType: user.role || "VISITOR",
                     name: user.name || "",
                     email: user.email || "",
                     department: user.department || "",
@@ -65,9 +65,7 @@ export default function RegisterPage() {
             localStorage.removeItem("redirectUrl");
             router.push(redirectUrl);
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "An error occurred.",
-            );
+            setError(err instanceof Error ? err.message : "An error occurred.");
         } finally {
             setLoading(false);
         }
