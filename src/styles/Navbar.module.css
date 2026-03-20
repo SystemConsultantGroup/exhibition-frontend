@@ -21,9 +21,6 @@
     height: 60px;
 }
 
-.logo {
-}
-
 .logoLink {
     display: flex;
     align-items: center;
@@ -185,4 +182,3 @@
 .dropdownItem:hover {
     background-color: var(--bg-secondary-color);
 }
-

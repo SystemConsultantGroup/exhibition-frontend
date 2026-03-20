@@ -18,17 +18,22 @@ export default function ItemCard({
     showAdvisor = false,
     eventPeriod,
 }: ItemCardProps) {
+    const thumbnailUrl = item.thumbnailMediaId
+        ? getMediaUrl(item.thumbnailMediaId)
+        : undefined;
+
     return (
         <Link href={href} className={styles.card}>
             <div className={styles.thumbnail}>
-                {item.thumbnailMediaId ? (
+                {thumbnailUrl ? (
                     <Image
-                        src={getMediaUrl(item.thumbnailMediaId) || ""}
+                        src={thumbnailUrl}
                         alt={item.title}
                         className={styles.itemImage}
                         fill
-                        sizes="100%"
-                        loading="lazy"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        quality={75}
+                        decoding="async"
                     />
                 ) : (
                     <div className={styles.placeholder}>No Image</div>

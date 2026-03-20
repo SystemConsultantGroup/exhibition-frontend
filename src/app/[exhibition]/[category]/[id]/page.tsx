@@ -76,6 +76,9 @@ export default function DetailPage() {
     }
 
     const categoryName = decodeURIComponent(category as string);
+    const posterUrl = item.posterMediaId
+        ? getMediaUrl(item.posterMediaId)
+        : undefined;
 
     return (
         <div className={`container ${styles.detailContainer}`}>
@@ -158,14 +161,15 @@ export default function DetailPage() {
                 >
                     <h3 className={styles.sectionTitle}>포스터</h3>
                     <div className={styles.posterWrapper}>
-                        {item.posterMediaId ? (
+                        {posterUrl ? (
                             <Image
-                                src={getMediaUrl(item.posterMediaId) || ""}
+                                src={posterUrl}
                                 alt="Poster"
                                 className={styles.posterImage}
                                 fill
-                                sizes="100%"
-                                loading="lazy"
+                                sizes="(max-width: 768px) 100vw, 50vw"
+                                quality={80}
+                                priority
                             />
                         ) : (
                             <div className={styles.noPoster}>

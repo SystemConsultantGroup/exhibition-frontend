@@ -98,6 +98,10 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
         return exhibition?.name || exhibitionSlug || "Home";
     })();
 
+    const logoUrl = exhibition?.logoMediaId
+        ? getMediaUrl(exhibition.logoMediaId)
+        : undefined;
+
     return (
         <nav className={styles.navbar}>
             <div className={styles.container}>
@@ -106,16 +110,16 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
                         href={`/${exhibitionSlug || ""}`}
                         className={styles.logoLink}
                     >
-                        {exhibition?.logoMediaId && (
+                        {logoUrl && (
                             <div className={styles.logoImageContainer}>
                                 <Image
-                                    src={
-                                        getMediaUrl(exhibition.logoMediaId) ||
-                                        ""
-                                    }
-                                    alt={exhibition.name}
+                                    src={logoUrl}
+                                    alt={exhibition?.name || "logo"}
                                     fill
+                                    sizes="150px"
                                     className={styles.logoImage}
+                                    quality={75}
+                                    priority
                                 />
                             </div>
                         )}

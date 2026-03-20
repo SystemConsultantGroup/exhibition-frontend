@@ -35,11 +35,13 @@ export default async function ExhibitionMainPage({
     // 역순으로 정렬
     const recentEventPeriod =
         allEventPeriods.length > 0
-            ? allEventPeriods.sort(
-                  (a, b) =>
-                      new Date(a.startTime).getTime() -
-                      new Date(b.startTime).getTime(),
-              )[0]
+            ? allEventPeriods
+                  .slice()
+                  .sort(
+                      (a, b) =>
+                          new Date(b.startTime).getTime() -
+                          new Date(a.startTime).getTime(),
+                  )[0]
             : undefined;
 
     // 3. 최근 이벤트 기간의 ID를 사용하여 작품 및 기타 데이터 병렬 호출
@@ -48,11 +50,11 @@ export default async function ExhibitionMainPage({
             getItems(
                 exhibition.id,
                 undefined,
-                recentEventPeriod?.id, // 가장 최근 eventPeriodId 사용
+                recentEventPeriod?.id,
                 undefined,
                 undefined,
                 undefined,
-                1000,
+                50,
                 sort,
             ),
             getBoards(exhibition.id),
