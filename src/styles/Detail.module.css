@@ -265,6 +265,13 @@
     color: #d93025;
     font-size: 0.9rem;
     margin-right: 6px;
+    min-width: 150px;
+    white-space: nowrap;
+    text-align: right;
+}
+
+.errorHidden {
+    visibility: hidden;
 }
 
 @media (max-width: 768px) {
