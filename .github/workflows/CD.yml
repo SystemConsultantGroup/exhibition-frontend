@@ -77,8 +77,8 @@ jobs:
             - name: Config Repo 변경사항 푸시
               run: |
                   cd exhibition-config
-                  git config --global user.email "iam@2tle.io"
-                  git config --global user.name "Hyunjun Yang"
+                  git config --global user.email "gitops@scg.skku.ac.kr"
+                  git config --global user.name "scgitopscg"
                   git commit -am "Update image tag"
                   git push -u origin main
             - name: --------------- Clean Up ---------------
