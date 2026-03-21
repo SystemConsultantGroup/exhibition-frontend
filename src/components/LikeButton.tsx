@@ -57,7 +57,12 @@ export default function LikeButton({
 
     return (
         <div className={styles.likeContainer}>
-            {error && <p className={styles.error}>{error}</p>}
+            <p
+                className={`${styles.error} ${!error ? styles.errorHidden : ""}`}
+                aria-live="polite"
+            >
+                {error || "로그인이 필요합니다."}
+            </p>
             <button
                 onClick={handleLike}
                 disabled={loading}
