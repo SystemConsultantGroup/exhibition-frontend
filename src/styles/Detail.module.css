@@ -264,7 +264,7 @@
 .error {
     color: #d93025;
     font-size: 0.9rem;
-    margin-left: 10px;
+    margin-right: 6px;
 }
 
 @media (max-width: 768px) {

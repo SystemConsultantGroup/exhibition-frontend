@@ -31,7 +31,7 @@ export default function LikeButton({
 
         const token = localStorage.getItem("accessToken");
         if (!token) {
-            alert("로그인이 필요합니다.");
+            setError("로그인이 필요합니다.");
             return;
         }
 
@@ -57,6 +57,7 @@ export default function LikeButton({
 
     return (
         <div className={styles.likeContainer}>
+            {error && <p className={styles.error}>{error}</p>}
             <button
                 onClick={handleLike}
                 disabled={loading}
@@ -65,7 +66,6 @@ export default function LikeButton({
                 {isLike ? <FilledHeartIcon /> : <HeartIcon />}
             </button>
             <span>{likes}</span>
-            {error && <p className={styles.error}>{error}</p>}
         </div>
     );
 }

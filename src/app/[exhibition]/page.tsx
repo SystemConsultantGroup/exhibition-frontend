@@ -11,6 +11,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import RecentWorks from "@/components/RecentWorks";
 
+const INITIAL_FETCH_COUNT = 8;
+
 export default async function ExhibitionMainPage({
     params,
     searchParams,
@@ -33,12 +35,13 @@ export default async function ExhibitionMainPage({
 
     // 2. 가장 최근의 이벤트 기간 찾기 (startTime 기준)
     // 역순으로 정렬
+    // 역순이라 이게 맞음 b, a 순서로 되어야 최신이 먼저 오니까
     const recentEventPeriod =
         allEventPeriods.length > 0
             ? allEventPeriods
                   .slice()
                   .sort(
-                      (a, b) =>
+                      (b, a) =>
                           new Date(b.startTime).getTime() -
                           new Date(a.startTime).getTime(),
                   )[0]
@@ -53,8 +56,8 @@ export default async function ExhibitionMainPage({
                 recentEventPeriod?.id,
                 undefined,
                 undefined,
-                undefined,
-                50,
+                0,
+                INITIAL_FETCH_COUNT,
                 sort,
             ),
             getBoards(exhibition.id),
@@ -65,7 +68,6 @@ export default async function ExhibitionMainPage({
     const notices = boardsResponse.items.slice(0, 5);
     const categories = categoriesResponse.items;
     const eventPeriods = allEventPeriods;
-
     return (
         <div className="container">
             {/* 상단 영역: 배너 */}
@@ -122,6 +124,12 @@ export default async function ExhibitionMainPage({
                 categories={categories}
                 exhibitionSlug={exhibitionSlug}
                 eventPeriods={eventPeriods}
+                exhibitionId={exhibition.id}
+                eventPeriodId={recentEventPeriod?.id}
+                sort={sort}
+                initialPage={itemsResponse.page}
+                initialPageSize={itemsResponse.pageSize}
+                totalItems={itemsResponse.total}
             />
         </div>
     );
