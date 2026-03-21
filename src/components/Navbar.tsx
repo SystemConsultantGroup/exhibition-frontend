@@ -4,9 +4,9 @@ import Link from "next/link";
 import Image from "next/image";
 import styles from "@/styles/Navbar.module.css";
 import { Category, Exhibition } from "@/types";
-import { KAKAO_CLIENT_ID, KAKAO_REDIRECT_URI } from "@/config";
 import { SearchIcon } from "./Icons";
 import { getMediaUrl, getMyInfo } from "@/lib/api";
+import { getKakaoLoginUrl, startKakaoLogin } from "@/lib/auth";
 import { User } from "@/types";
 import { useEffect, useState, FormEvent, useRef } from "react";
 import { useRouter, useParams, usePathname } from "next/navigation";
@@ -28,13 +28,8 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
     const dropdownRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        if (typeof window !== "undefined") {
-            const redirectUri = `${window.location.origin}${KAKAO_REDIRECT_URI}`;
-            // eslint-disable-next-line react-hooks/set-state-in-effect
-            setKakaoLoginUrl(
-                `https://kauth.kakao.com/oauth/authorize?client_id=${KAKAO_CLIENT_ID}&redirect_uri=${redirectUri}&response_type=code`,
-            );
-        }
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setKakaoLoginUrl(getKakaoLoginUrl());
     }, []);
 
     useEffect(() => {
@@ -80,8 +75,13 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
     };
 
     const handleLogin = () => {
-        localStorage.setItem("redirectUrl", pathname);
-        window.location.href = kakaoLoginUrl;
+        const currentUrl =
+            typeof window !== "undefined"
+                ? `${window.location.origin}${pathname}${window.location.search}`
+                : pathname;
+        const nextLoginUrl = getKakaoLoginUrl(currentUrl);
+
+        startKakaoLogin(nextLoginUrl);
     };
 
     const handleUserNameClick = () => {
@@ -98,6 +98,10 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
         return exhibition?.name || exhibitionSlug || "Home";
     })();
 
+    const logoUrl = exhibition?.logoMediaId
+        ? getMediaUrl(exhibition.logoMediaId)
+        : undefined;
+
     return (
         <nav className={styles.navbar}>
             <div className={styles.container}>
@@ -106,16 +110,16 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
                         href={`/${exhibitionSlug || ""}`}
                         className={styles.logoLink}
                     >
-                        {exhibition?.logoMediaId && (
+                        {logoUrl && (
                             <div className={styles.logoImageContainer}>
                                 <Image
-                                    src={
-                                        getMediaUrl(exhibition.logoMediaId) ||
-                                        ""
-                                    }
-                                    alt={exhibition.name}
+                                    src={logoUrl}
+                                    alt={exhibition?.name || "logo"}
                                     fill
+                                    sizes="150px"
                                     className={styles.logoImage}
+                                    quality={75}
+                                    priority
                                 />
                             </div>
                         )}
@@ -157,7 +161,7 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
                                         href="/auth/register"
                                         className={styles.dropdownItem}
                                     >
-                                        Register
+                                        정보 변경
                                     </Link>
                                     <button
                                         onClick={handleLogout}

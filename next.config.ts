@@ -5,11 +5,11 @@ const nextConfig: NextConfig = {
         remotePatterns: [
             {
                 protocol: "http",
-                hostname: "exhibition.scg.sh",
+                hostname: "*.scg.sh",
             },
             {
                 protocol: "https",
-                hostname: "exhibition.scg.sh",
+                hostname: "*.scg.sh",
             },
             {
                 protocol: "http",
@@ -18,14 +18,21 @@ const nextConfig: NextConfig = {
         ],
     },
 
-    // async rewrites() {
-    //     return [
-    //         {
-    //             source: "/api/:path*",
-    //             destination: `${process.env.NEXT_PUBLIC_API_BASE_URL}/:path*`,
-    //         },
-    //     ];
-    // },
+    async rewrites() {
+        return [
+            {
+                source: "/api/:path*",
+                has: [
+                    {
+                        type: "header",
+                        key: "host",
+                        value: "localhost:3000",
+                    },
+                ],
+                destination: `${process.env.NEXT_PUBLIC_API_BASE_URL}/:path*`,
+            },
+        ];
+    },
 };
 
 export default nextConfig;

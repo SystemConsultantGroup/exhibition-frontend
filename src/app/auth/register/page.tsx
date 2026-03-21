@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, notFound } from "next/navigation";
 import { registerUser, getMyInfo } from "@/lib/api";
+import { consumeRedirectUrl, isAbsoluteUrl } from "@/lib/auth";
 import { UserRegistration } from "@/types";
 import styles from "@/styles/Register.module.css";
 import LoadingPage from "@/components/LoadingPage";
@@ -61,9 +62,12 @@ export default function RegisterPage() {
 
         try {
             await registerUser(formData, token);
-            const redirectUrl = localStorage.getItem("redirectUrl") || "/";
-            localStorage.removeItem("redirectUrl");
-            router.push(redirectUrl);
+            const redirectUrl = consumeRedirectUrl("/");
+            if (isAbsoluteUrl(redirectUrl)) {
+                window.location.href = redirectUrl;
+            } else {
+                router.push(redirectUrl);
+            }
         } catch (err) {
             setError(err instanceof Error ? err.message : "An error occurred.");
         } finally {
@@ -79,9 +83,12 @@ export default function RegisterPage() {
     };
 
     const handleBack = () => {
-        const redirectUrl = localStorage.getItem("redirectUrl") || "/";
-        localStorage.removeItem("redirectUrl");
-        router.push(redirectUrl);
+        const redirectUrl = consumeRedirectUrl("/");
+        if (isAbsoluteUrl(redirectUrl)) {
+            window.location.href = redirectUrl;
+        } else {
+            router.push(redirectUrl);
+        }
     };
 
     if (loading) {
