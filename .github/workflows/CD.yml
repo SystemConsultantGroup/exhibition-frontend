@@ -44,6 +44,8 @@ jobs:
                   echo NEXT_PUBLIC_KAKAO_CLIENT_ID=${{secrets.KAKAO_CLIENT_ID}} >> .env
                   echo NEXT_PUBLIC_KAKAO_REDIRECT_URI=${{secrets.KAKAO_REDIRECT_URI}} >> .env
                   echo NODE_TLS_REJECT_UNAUTHORIZED=1 >> .env
+                  echo NEXT_PUBLIC_LOCALHOST=${{secrets.PUBLIC_LOCALHOST}} >> .env
+                  echo NEXT_PUBLIC_PRODUCTION=${{secrets.PUBLIC_PRODUCTION}} >> .env
                   cat .env
             - name: Docker 이미지 빌드+푸시
               id: build-and-push
