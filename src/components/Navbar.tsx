@@ -161,7 +161,7 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
                                         href="/auth/register"
                                         className={styles.dropdownItem}
                                     >
-                                        Register
+                                        정보 변경
                                     </Link>
                                     <button
                                         onClick={handleLogout}

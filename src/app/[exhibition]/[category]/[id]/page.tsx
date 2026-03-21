@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { KeyboardEvent, useEffect, useState } from "react";
 import LikeButton from "@/components/LikeButton";
 import {
     getItem,
@@ -11,6 +11,7 @@ import {
 import { notFound, useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { DownloadIcon } from "@/components/Icons";
 import styles from "@/styles/Detail.module.css";
 import { EventPeriod, Exhibition, Item } from "@/types";
 import LoadingPage from "@/components/LoadingPage";
@@ -23,6 +24,8 @@ export default function DetailPage() {
     const [exhibition, setExhibition] = useState<Exhibition | null>(null);
     const [eventPeriod, setEventPeriod] = useState<EventPeriod | null>(null);
     const [loading, setLoading] = useState(true);
+    const [isPosterZoomOpen, setIsPosterZoomOpen] = useState(false);
+    const [isSavingPoster, setIsSavingPoster] = useState(false);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -67,6 +70,27 @@ export default function DetailPage() {
         fetchData();
     }, [id, exhibitionSlug, category]);
 
+    useEffect(() => {
+        if (!isPosterZoomOpen) {
+            return;
+        }
+
+        const originalOverflow = document.body.style.overflow;
+        const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setIsPosterZoomOpen(false);
+            }
+        };
+
+        document.body.style.overflow = "hidden";
+        window.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            document.body.style.overflow = originalOverflow;
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [isPosterZoomOpen]);
+
     if (loading) {
         return <LoadingPage />;
     }
@@ -79,6 +103,53 @@ export default function DetailPage() {
     const posterUrl = item.posterMediaId
         ? getMediaUrl(item.posterMediaId)
         : undefined;
+
+    const handlePosterSave = async () => {
+        if (!posterUrl || isSavingPoster) {
+            return;
+        }
+
+        setIsSavingPoster(true);
+
+        try {
+            const response = await fetch(posterUrl);
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch poster");
+            }
+
+            const blob = await response.blob();
+            const blobUrl = window.URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            const safeTitle = item.title.replace(
+                /[^a-zA-Z0-9ㄱ-ㅎ가-힣_-]/g,
+                "_",
+            );
+
+            link.href = blobUrl;
+            link.download = `${safeTitle || "poster"}.jpg`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(blobUrl);
+        } catch (error) {
+            console.error("Failed to save poster:", error);
+            window.open(posterUrl, "_blank", "noopener,noreferrer");
+        } finally {
+            setIsSavingPoster(false);
+        }
+    };
+
+    const handlePosterKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+        if (!posterUrl) {
+            return;
+        }
+
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            setIsPosterZoomOpen(true);
+        }
+    };
 
     return (
         <div className={`container ${styles.detailContainer}`}>
@@ -162,15 +233,38 @@ export default function DetailPage() {
                     <h3 className={styles.sectionTitle}>포스터</h3>
                     <div className={styles.posterWrapper}>
                         {posterUrl ? (
-                            <Image
-                                src={posterUrl}
-                                alt="Poster"
-                                className={styles.posterImage}
-                                fill
-                                sizes="(max-width: 768px) 100vw, 50vw"
-                                quality={80}
-                                priority
-                            />
+                            <>
+                                <button
+                                    type="button"
+                                    className={styles.posterSaveIconButton}
+                                    onClick={handlePosterSave}
+                                    disabled={isSavingPoster}
+                                    title="포스터 저장"
+                                    aria-label="포스터 저장"
+                                >
+                                    <DownloadIcon />
+                                </button>
+                                <button
+                                    type="button"
+                                    className={styles.posterButton}
+                                    onClick={() => setIsPosterZoomOpen(true)}
+                                    onKeyDown={handlePosterKeyDown}
+                                    aria-label="포스터 확대 보기"
+                                >
+                                    <Image
+                                        src={posterUrl}
+                                        alt="Poster"
+                                        className={styles.posterImage}
+                                        fill
+                                        sizes="(max-width: 768px) 100vw, 50vw"
+                                        quality={80}
+                                        priority
+                                    />
+                                    <span className={styles.posterHint}>
+                                        눌러서 확대
+                                    </span>
+                                </button>
+                            </>
                         ) : (
                             <div className={styles.noPoster}>
                                 포스터가 없습니다
@@ -179,6 +273,39 @@ export default function DetailPage() {
                     </div>
                 </div>
             </div>
+
+            {posterUrl && isPosterZoomOpen && (
+                <div
+                    className={styles.posterModal}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="포스터 확대 보기"
+                    onClick={() => setIsPosterZoomOpen(false)}
+                >
+                    <button
+                        type="button"
+                        className={styles.posterModalClose}
+                        onClick={() => setIsPosterZoomOpen(false)}
+                        aria-label="포스터 확대 닫기"
+                    >
+                        닫기
+                    </button>
+                    <div
+                        className={styles.posterModalContent}
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <Image
+                            src={posterUrl}
+                            alt="Poster enlarged"
+                            fill
+                            className={styles.posterModalImage}
+                            sizes="90vw"
+                            quality={90}
+                            priority
+                        />
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
