@@ -288,7 +288,7 @@ export const getMediaUrl = (mediaId?: string | null) => {
 
 export async function getSlugByDomain(domain: string, init?: RequestInit) {
     return fetchJson<SlugMapping>(
-        `${API_BASE_URL}/slug?domain=${domain}`,
+        `${API_BASE_URL}/exhibitions/slug?domain=${domain}`,
         init,
     );
 }

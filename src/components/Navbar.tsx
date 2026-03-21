@@ -76,9 +76,7 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
 
     const handleLogin = () => {
         const currentUrl =
-            typeof window !== "undefined"
-                ? `${window.location.origin}${pathname}${window.location.search}`
-                : pathname;
+            typeof window !== "undefined" ? window.location.href : pathname;
         const nextLoginUrl = getKakaoLoginUrl(currentUrl);
 
         startKakaoLogin(nextLoginUrl);

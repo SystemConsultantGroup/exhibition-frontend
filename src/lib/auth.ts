@@ -63,16 +63,7 @@ export function decodeKakaoState(state: string | null): string | null {
         return null;
     }
 
-    try {
-        const decoded = decodeURIComponent(state);
-        if (!decoded) {
-            return null;
-        }
-
-        return decoded;
-    } catch {
-        return null;
-    }
+    return state;
 }
 
 export function startKakaoLogin(loginUrl: string): void {
@@ -80,6 +71,6 @@ export function startKakaoLogin(loginUrl: string): void {
         return;
     }
 
-    saveRedirectUrl(`${window.location.pathname}${window.location.search}`);
+    saveRedirectUrl(window.location.href);
     window.location.href = loginUrl;
 }
