@@ -31,10 +31,6 @@ const nextConfig: NextConfig = {
                 ],
                 destination: `${process.env.NEXT_PUBLIC_API_BASE_URL}/:path*`,
             },
-            {
-                source: "/auth/callback/kakao",
-                destination: "/auth/login/kakao",
-            },
         ];
     },
 };
