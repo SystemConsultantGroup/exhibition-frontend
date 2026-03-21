@@ -26,22 +26,53 @@ export default function KakaoLoginPage() {
                 redirectUri: getKakaoRedirectUri(),
             })
                 .then((token) => {
-                    localStorage.setItem("accessToken", token.accessToken);
-                    localStorage.setItem("refreshToken", token.refreshToken);
-
                     const redirectFromState = decodeKakaoState(state);
                     const redirectUrl =
                         redirectFromState || consumeRedirectUrl("/");
 
-                    if (token.registrationRequired) {
-                        // Preserve redirect target for post-registration navigation.
-                        saveRedirectUrl(redirectUrl);
-                        router.push("/auth/register");
+                    const targetUrl = new URL(
+                        isAbsoluteUrl(redirectUrl)
+                            ? redirectUrl
+                            : window.location.origin + redirectUrl,
+                    );
+                    const isCrossDomain =
+                        targetUrl.hostname !== window.location.hostname;
+
+                    if (isCrossDomain) {
+                        const handoffUrl = new URL(
+                            `${targetUrl.origin}/auth/token`,
+                        );
+                        handoffUrl.searchParams.set(
+                            "accessToken",
+                            token.accessToken,
+                        );
+                        handoffUrl.searchParams.set(
+                            "refreshToken",
+                            token.refreshToken,
+                        );
+                        handoffUrl.searchParams.set(
+                            "registrationRequired",
+                            token.registrationRequired.toString(),
+                        );
+                        handoffUrl.searchParams.set("redirectTo", redirectUrl);
+                        window.location.href = handoffUrl.toString();
                     } else {
-                        if (isAbsoluteUrl(redirectUrl)) {
-                            window.location.href = redirectUrl;
+                        // Same domain logic
+                        localStorage.setItem("accessToken", token.accessToken);
+                        localStorage.setItem(
+                            "refreshToken",
+                            token.refreshToken,
+                        );
+
+                        if (token.registrationRequired) {
+                            saveRedirectUrl(redirectUrl);
+                            router.push("/auth/register");
                         } else {
-                            router.push(redirectUrl);
+                            if (isAbsoluteUrl(redirectUrl)) {
+                                window.location.href = redirectUrl;
+                            } else {
+                                router.push(redirectUrl);
+                            }
                         }
                     }
                 })
