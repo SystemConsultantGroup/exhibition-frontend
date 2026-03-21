@@ -1,7 +1,8 @@
 // middleware.ts
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { getSlugByDomain } from "./lib/api";
+import { getSlugByDomain } from "@/lib/api";
+import { PUBLIC_DOMAIN, PUBLIC_LOCALHOST } from "@/config";
 
 export async function middleware(request: NextRequest) {
     const hostname = request.headers.get("host");
@@ -12,7 +13,8 @@ export async function middleware(request: NextRequest) {
         return NextResponse.next();
 
     // 2. 메인 도메인이면 통과
-    if (hostname === "exhibition.scg.sh") return NextResponse.next();
+    if (hostname === PUBLIC_DOMAIN) return NextResponse.next();
+    if (hostname === PUBLIC_LOCALHOST) return NextResponse.next();
 
     // 3. API 호출하여 도메인에 연결된 slug 찾기
     // 예: fetch('.../api/get-slug?domain=' + hostname)

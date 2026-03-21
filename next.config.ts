@@ -5,11 +5,11 @@ const nextConfig: NextConfig = {
         remotePatterns: [
             {
                 protocol: "http",
-                hostname: "exhibition.scg.sh",
+                hostname: "*.scg.sh",
             },
             {
                 protocol: "https",
-                hostname: "exhibition.scg.sh",
+                hostname: "*.scg.sh",
             },
             {
                 protocol: "http",

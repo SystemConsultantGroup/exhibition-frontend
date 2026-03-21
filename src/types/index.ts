@@ -122,3 +122,7 @@ export interface EventPeriod {
     startTime: string;
     endTime: string;
 }
+
+export interface SlugMapping {
+    slug: string;
+}

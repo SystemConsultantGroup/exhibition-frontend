@@ -4,7 +4,13 @@ import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { kakaoLogin } from "@/lib/api";
 import LoadingPage from "@/components/LoadingPage";
-import { KAKAO_REDIRECT_URI } from "@/config";
+import {
+    consumeRedirectUrl,
+    decodeKakaoState,
+    getKakaoRedirectUri,
+    isAbsoluteUrl,
+    saveRedirectUrl,
+} from "@/lib/auth";
 
 export default function KakaoLoginPage() {
     const searchParams = useSearchParams();
@@ -13,25 +19,30 @@ export default function KakaoLoginPage() {
 
     useEffect(() => {
         const code = searchParams.get("code");
+        const state = searchParams.get("state");
         if (code) {
             kakaoLogin({
                 code,
-                redirectUri: `${window.location.origin}${KAKAO_REDIRECT_URI}`,
+                redirectUri: getKakaoRedirectUri(),
             })
                 .then((token) => {
                     localStorage.setItem("accessToken", token.accessToken);
                     localStorage.setItem("refreshToken", token.refreshToken);
 
+                    const redirectFromState = decodeKakaoState(state);
                     const redirectUrl =
-                        localStorage.getItem("redirectUrl") || "/";
-                    localStorage.removeItem("redirectUrl");
+                        redirectFromState || consumeRedirectUrl("/");
 
                     if (token.registrationRequired) {
-                        // Preserve the redirect URL for after registration
-                        localStorage.setItem("redirectUrl", redirectUrl);
+                        // Preserve redirect target for post-registration navigation.
+                        saveRedirectUrl(redirectUrl);
                         router.push("/auth/register");
                     } else {
-                        router.push(redirectUrl);
+                        if (isAbsoluteUrl(redirectUrl)) {
+                            window.location.href = redirectUrl;
+                        } else {
+                            router.push(redirectUrl);
+                        }
                     }
                 })
                 .catch((e) => setError(e.message));
