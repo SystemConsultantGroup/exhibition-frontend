@@ -1,4 +1,4 @@
-import { KAKAO_CLIENT_ID, KAKAO_REDIRECT_URI, PUBLIC_DOMAIN } from "@/config";
+import { KAKAO_CLIENT_ID, KAKAO_REDIRECT_URI } from "@/config";
 
 const REDIRECT_URL_KEY = "redirectUrl";
 
@@ -7,12 +7,10 @@ export function getKakaoRedirectUri(): string {
         return "";
     }
 
-    const baseUrl = (PUBLIC_DOMAIN || window.location.origin).replace(
-        /\/$/,
-        "",
-    );
+    const baseUrl = window.location.origin.replace(/\/$/, "");
+    const redirectPath = KAKAO_REDIRECT_URI || "/auth/login/kakao";
 
-    return `${baseUrl}${KAKAO_REDIRECT_URI}`;
+    return `${baseUrl}${redirectPath}`;
 }
 
 export function getKakaoLoginUrl(state?: string): string {
