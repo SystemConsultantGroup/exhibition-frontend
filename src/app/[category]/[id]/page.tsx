@@ -5,7 +5,7 @@ import LikeButton from "@/components/LikeButton";
 import {
     getItem,
     getMediaUrl,
-    getExhibitionBySlug,
+    getExhibitions,
     getEventPeriods,
 } from "@/lib/api";
 import { notFound, useParams } from "next/navigation";
@@ -18,7 +18,7 @@ import LoadingPage from "@/components/LoadingPage";
 
 export default function DetailPage() {
     const params = useParams();
-    const { exhibition: exhibitionSlug, category, id } = params;
+    const { category, id } = params;
 
     const [item, setItem] = useState<Item | null>(null);
     const [exhibition, setExhibition] = useState<Exhibition | null>(null);
@@ -30,18 +30,17 @@ export default function DetailPage() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const [itemData, exhibitionData] = await Promise.all([
+                const [itemData, exhibitionsResponse] = await Promise.all([
                     getItem(id as string),
-                    getExhibitionBySlug(exhibitionSlug as string),
+                    getExhibitions(),
                 ]);
+                const exhibitionData = exhibitionsResponse.items[0];
 
                 if (!itemData || !exhibitionData) {
                     return notFound();
                 }
 
-                const eventPeriodsResponse = await getEventPeriods(
-                    exhibitionData.id,
-                );
+                const eventPeriodsResponse = await getEventPeriods();
                 const currentEventPeriod = eventPeriodsResponse.items.find(
                     (ep: EventPeriod) => ep.id === itemData.eventPeriodId,
                 );
@@ -68,7 +67,7 @@ export default function DetailPage() {
         };
 
         fetchData();
-    }, [id, exhibitionSlug, category]);
+    }, [id, category]);
 
     useEffect(() => {
         if (!isPosterZoomOpen) {
@@ -158,9 +157,7 @@ export default function DetailPage() {
                     <div className={styles.meta}>
                         <span className={styles.category}>
                             <Link
-                                href={`/${exhibitionSlug}/${encodeURIComponent(
-                                    category as string,
-                                )}`}
+                                href={`/${encodeURIComponent(category as string)}`}
                                 className={styles.clickableMeta}
                             >
                                 {categoryName}
@@ -173,10 +170,7 @@ export default function DetailPage() {
                             </>
                         )}
                     </div>
-                    <Link
-                        href={`/${exhibitionSlug}/${category}`}
-                        className={styles.listButton}
-                    >
+                    <Link href={`/${category}`} className={styles.listButton}>
                         목록으로
                     </Link>
                 </div>

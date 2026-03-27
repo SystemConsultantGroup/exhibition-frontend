@@ -9,9 +9,7 @@ import { getItems } from "@/lib/api";
 interface RecentWorksProps {
     items: Item[];
     categories: Category[];
-    exhibitionSlug: string;
     eventPeriods: EventPeriod[];
-    exhibitionId: string;
     eventPeriodId?: string;
     sort?: string;
     initialPage: number;
@@ -25,9 +23,7 @@ const SHOW_MORE_COUNT = 4;
 export default function RecentWorks({
     items,
     categories,
-    exhibitionSlug,
     eventPeriods,
-    exhibitionId,
     eventPeriodId,
     sort,
     initialPage,
@@ -83,7 +79,6 @@ export default function RecentWorks({
         setLoadingMore(true);
         try {
             const nextPageResponse = await getItems(
-                exhibitionId,
                 undefined,
                 eventPeriodId,
                 undefined,
@@ -146,7 +141,7 @@ export default function RecentWorks({
                         <ItemCard
                             key={item.id}
                             item={item}
-                            href={`/${exhibitionSlug}/${categorySlug}/${item.id}`}
+                            href={`/${categorySlug}/${item.id}`}
                             eventPeriod={eventPeriod}
                         />
                     );

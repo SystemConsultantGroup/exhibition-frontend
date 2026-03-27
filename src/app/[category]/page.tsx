@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "@/styles/Exhibition.module.css";
 import {
-    getExhibitionBySlug,
+    getExhibitions,
     getCategoryBySlug,
     getItems,
     getEventPeriods,
@@ -20,7 +20,7 @@ const PAGE_SIZE = 24;
 export default function CategoryPage() {
     const params = useParams();
     const searchParams = useSearchParams();
-    const { exhibition: exhibitionSlug, category: categorySlug } = params;
+    const { category: categorySlug } = params;
     const eventPeriodId = searchParams.get("eventPeriodId") || undefined;
     const sort = searchParams.get("sort") || undefined;
 
@@ -67,7 +67,6 @@ export default function CategoryPage() {
             const token = localStorage.getItem("accessToken") || undefined;
             const nextPage = page + 1;
             const response = await getItems(
-                exhibition.id,
                 category.id,
                 eventPeriodId,
                 undefined,
@@ -118,16 +117,14 @@ export default function CategoryPage() {
             setErrorMessage(null);
             setHasMore(true);
             try {
-                const exhibitionData = await getExhibitionBySlug(
-                    exhibitionSlug as string,
-                );
+                const { items: exhibitions } = await getExhibitions();
+                const exhibitionData = exhibitions[0];
                 if (!exhibitionData) {
                     return notFound();
                 }
                 setExhibition(exhibitionData);
 
                 const categoryData = await getCategoryBySlug(
-                    exhibitionData.id,
                     categorySlug as string,
                 );
                 if (!categoryData) {
@@ -139,7 +136,6 @@ export default function CategoryPage() {
                 const [itemsResponse, eventPeriodsResponse] = await Promise.all(
                     [
                         getItems(
-                            exhibitionData.id,
                             categoryData.id,
                             eventPeriodId,
                             undefined,
@@ -149,7 +145,7 @@ export default function CategoryPage() {
                             sort,
                             token || undefined,
                         ),
-                        getEventPeriods(exhibitionData.id),
+                        getEventPeriods(),
                     ],
                 );
                 setItems(itemsResponse.items);
@@ -173,7 +169,7 @@ export default function CategoryPage() {
         };
 
         fetchData();
-    }, [exhibitionSlug, categorySlug, eventPeriodId, sort]);
+    }, [categorySlug, eventPeriodId, sort]);
 
     useEffect(() => {
         if (!sentinelRef.current || loading || loadingMore || !hasMore) {
@@ -228,7 +224,7 @@ export default function CategoryPage() {
                             <ItemCard
                                 key={item.id}
                                 item={item}
-                                href={`/${exhibitionSlug}/${categorySlug}/${item.id}`}
+                                href={`/${categorySlug}/${item.id}`}
                                 showAdvisor={true}
                                 eventPeriod={eventPeriod}
                             />
