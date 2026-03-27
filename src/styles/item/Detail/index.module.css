@@ -1,0 +1,375 @@
+.detailContainer {
+    padding: 40px 20px;
+}
+
+.header {
+    margin-bottom: 40px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px;
+}
+
+.title {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.meta {
+    font-size: 1.1rem;
+    color: var(--text-secondary-color);
+    min-width: 0;
+}
+
+.separator {
+    margin: 0 10px;
+}
+
+.contentWrapper {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+}
+
+.leftColumn {
+    flex: 2;
+    min-width: 300px;
+}
+
+.videoSection {
+    margin-bottom: 30px;
+    margin-top: 0;
+}
+
+.sectionTitle {
+    margin: 0 0 0 0;
+    line-height: 1.5;
+}
+
+.videoPlayer {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-color: #000;
+    margin-top: 20px;
+}
+
+.description {
+    line-height: 1.8;
+    white-space: pre-wrap;
+}
+
+.rightColumn {
+    flex: 1;
+    min-width: 250px;
+}
+
+.posterHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.posterSaveButton {
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    line-height: 1.5;
+    height: fit-content;
+}
+
+.posterSaveButton:hover {
+    background-color: var(--gray-light);
+    border-color: var(--text-secondary-color);
+}
+
+.posterSaveButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.posterWrapper {
+    border: 1px solid var(--border-color);
+    padding: 5px;
+    position: relative;
+    aspect-ratio: 3 / 4;
+    margin-top: 20px;
+}
+
+.posterSaveIconButton {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 10;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.posterSaveIconButton:hover {
+    background-color: var(--gray-light);
+    border-color: var(--text-secondary-color);
+}
+
+.posterSaveIconButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    display: flex;
+}
+
+.posterImage {
+    width: 100%;
+    display: block;
+    object-fit: contain;
+}
+
+.posterHint {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    background-color: rgb(0 0 0 / 70%);
+    color: #fff;
+    font-size: 0.85rem;
+    border-radius: 9999px;
+    padding: 6px 10px;
+    pointer-events: none;
+}
+
+.noPoster {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    background-color: var(--gray-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary-color);
+}
+
+.posterModal {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background-color: rgb(0 0 0 / 82%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.posterModalContent {
+    position: relative;
+    width: min(92vw, 1200px);
+    height: min(92vh, 90vw);
+}
+
+.posterModalImage {
+    object-fit: contain;
+}
+
+.posterModalClose {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 1;
+    border: 1px solid rgb(255 255 255 / 40%);
+    background-color: rgb(0 0 0 / 35%);
+    color: #fff;
+    border-radius: 9999px;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.posterModalClose:hover {
+    background-color: rgb(0 0 0 / 55%);
+}
+
+.descriptionSection {
+    width: 100%;
+    margin-bottom: 40px;
+}
+
+.category {
+    font-weight: bold;
+}
+
+.clickableMeta:hover {
+    text-decoration: underline;
+    color: var(--primary-color);
+}
+
+.metaRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+}
+
+.listButton {
+    font-size: 1.1rem;
+    color: var(--text-secondary-color);
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.listButton:hover {
+    text-decoration: underline;
+    color: var(--primary-color);
+}
+
+.likeContainer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.likeButton {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    color: var(--text-secondary-color);
+}
+
+.likeButton svg {
+    width: 24px;
+    height: 24px;
+}
+
+.likeButton.liked {
+    color: var(--primary-color);
+}
+
+.likeButton.liked svg {
+    fill: currentColor;
+}
+
+.error {
+    color: #d93025;
+    font-size: 0.9rem;
+    margin-right: 6px;
+    min-width: 150px;
+    white-space: nowrap;
+    text-align: right;
+}
+
+.errorHidden {
+    visibility: hidden;
+}
+
+@media (max-width: 768px) {
+    .detailContainer {
+        padding: 28px 16px;
+    }
+
+    .header {
+        margin-bottom: 24px;
+    }
+
+    .title {
+        font-size: 1.5rem;
+    }
+
+    .meta {
+        font-size: 0.95rem;
+    }
+
+    .metaRow {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 8px 10px;
+    }
+
+    .separator {
+        margin: 0 6px;
+    }
+
+    .contentWrapper {
+        gap: 20px;
+    }
+
+    .leftColumn,
+    .rightColumn {
+        min-width: 100%;
+    }
+
+    .listButton {
+        font-size: 0.95rem;
+        align-self: flex-start;
+    }
+
+    .likeContainer {
+        align-self: flex-start;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .error {
+        order: 3;
+        width: 100%;
+        min-width: 0;
+        margin-right: 0;
+        white-space: normal;
+        text-align: left;
+        font-size: 0.82rem;
+    }
+
+    .errorHidden {
+        display: none;
+    }
+
+    .posterHint {
+        font-size: 0.78rem;
+        padding: 5px 9px;
+    }
+
+    .posterModal {
+        padding: 14px;
+    }
+
+    .posterModalContent {
+        width: 94vw;
+        height: 88vh;
+        max-width: 720px;
+    }
+
+    .posterModalClose {
+        top: 12px;
+        right: 12px;
+        padding: 7px 12px;
+        font-size: 0.82rem;
+    }
+
+    .posterHeader {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .posterSaveButton {
+        width: 100%;
+        text-align: center;
+    }
+}

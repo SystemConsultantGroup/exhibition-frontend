@@ -1,0 +1,321 @@
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background-color: var(--bg-color);
+    border-bottom: 1px solid var(--border-color);
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    height: 60px;
+}
+
+.logoLink {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--primary-color);
+}
+
+.logoImageContainer {
+    position: relative;
+    width: 150px;
+    height: 40px;
+    flex-shrink: 0;
+}
+
+.logoImage {
+    object-fit: contain;
+}
+
+.logoText {
+    font-weight: bold;
+    font-size: 1.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.menuContainer {
+    width: 100%;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    border-top: 1px solid var(--border-color);
+    position: relative;
+}
+
+.menuContainerWithIndicators .menu {
+    padding-left: 46px;
+    padding-right: 46px;
+}
+
+.menu {
+    display: flex;
+    gap: 20px;
+    flex-shrink: 1;
+    overflow-x: auto;
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+    margin: 0 auto;
+    padding: 0 20px;
+    max-width: 1200px;
+    width: 100%;
+}
+
+.menu::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, and Opera */
+}
+
+.menuItem {
+    font-size: 1rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.menuItem:hover {
+    color: var(--primary-color);
+}
+
+.scrollIndicator {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--bg-color) 94%, transparent);
+    color: var(--text-secondary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.scrollIndicator:hover {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.leftIndicator {
+    left: 10px;
+}
+
+.rightIndicator {
+    right: 10px;
+}
+
+.menuFixedItem {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    border-left: 1px solid var(--border-color);
+    height: 100%;
+}
+
+.menuFixedLink {
+    font-size: 1rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: inherit;
+}
+
+.menuFixedLink:hover {
+    color: var(--primary-color);
+}
+
+.searchBar {
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.searchInput {
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 6px 12px;
+    padding-right: 30px; /* 아이콘 공간 */
+    background-color: var(--bg-secondary-color);
+    color: var(--text-color);
+    font-size: 0.9rem;
+    width: 200px;
+}
+
+.searchButton {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-secondary-color);
+}
+
+.navbarRight {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.loginButton {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: filter 0.2s;
+    flex-shrink: 0;
+}
+
+.loginButton:hover {
+    filter: brightness(1.1);
+}
+
+.userSection {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.userName {
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    background-color: transparent;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+    color: inherit;
+}
+
+.dropdownMenu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    z-index: 1001;
+    display: flex;
+    flex-direction: column;
+    min-width: 120px;
+}
+
+.dropdownItem {
+    padding: 10px 15px;
+    cursor: pointer;
+    text-align: left;
+    background-color: transparent;
+    border: none;
+    width: 100%;
+    font-size: 0.9rem;
+    color: var(--text-color);
+    text-decoration: none; /* For Link components */
+    display: block;
+}
+
+.dropdownItem:hover {
+    background-color: var(--gray-light);
+}
+
+@media (max-width: 768px) {
+    .container {
+        height: auto;
+        padding: 10px 16px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .logo {
+        width: 100%;
+    }
+
+    .logoLink {
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .logoImageContainer {
+        width: 110px;
+        height: 32px;
+    }
+
+    .logoText {
+        font-size: 1rem;
+        max-width: calc(100% - 120px);
+    }
+
+    .navbarRight {
+        width: 100%;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .searchBar {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .searchInput {
+        width: 100%;
+    }
+
+    .menuContainer {
+        height: 44px;
+    }
+
+    .menu {
+        gap: 16px;
+        padding: 0 16px;
+    }
+
+    .menuContainerWithIndicators .menu {
+        padding-left: 40px;
+        padding-right: 40px;
+    }
+
+    .scrollIndicator {
+        width: 24px;
+        height: 24px;
+        font-size: 18px;
+    }
+
+    .leftIndicator {
+        left: 6px;
+    }
+
+    .rightIndicator {
+        right: 6px;
+    }
+
+    .menuFixedItem {
+        padding: 0 12px;
+    }
+
+    .menuFixedLink {
+        font-size: 0.92rem;
+    }
+}

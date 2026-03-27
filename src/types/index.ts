@@ -54,6 +54,8 @@ export interface Exhibition {
     name: string;
     description?: string;
     logoMediaId?: string;
+    bannerEnabled?: boolean;
+    bannerMediaId?: string;
     popupEnabled?: boolean;
     popupImageMediaId?: string;
     popupUrl?: string;

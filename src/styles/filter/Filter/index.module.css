@@ -1,0 +1,33 @@
+.controlsContainer {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+    justify-content: flex-end;
+}
+
+.select {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-size: 0.9rem;
+}
+
+.select option {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+}
+
+@media (max-width: 768px) {
+    .controlsContainer {
+        justify-content: stretch;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .select {
+        width: 100%;
+    }
+}

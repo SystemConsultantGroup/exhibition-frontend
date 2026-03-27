@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { kakaoLogin } from "@/lib/api";
-import LoadingPage from "@/components/LoadingPage";
+import LoadingPage from "@/components/common/LoadingPage";
 import {
     consumeRedirectUrl,
+    createTokenHandoffHash,
     decodeKakaoState,
     getKakaoRedirectUri,
     isAbsoluteUrl,
+    navigateToRedirectUrl,
     saveRedirectUrl,
 } from "@/lib/auth";
 
@@ -42,39 +44,26 @@ export default function KakaoLoginPage() {
                         const handoffUrl = new URL(
                             `${targetUrl.origin}/auth/token`,
                         );
-                        handoffUrl.searchParams.set(
-                            "accessToken",
-                            token.accessToken,
-                        );
-                        handoffUrl.searchParams.set(
-                            "refreshToken",
-                            token.refreshToken,
-                        );
-                        handoffUrl.searchParams.set(
-                            "registrationRequired",
-                            token.registrationRequired.toString(),
-                        );
-                        handoffUrl.searchParams.set("redirectTo", redirectUrl);
+                        handoffUrl.hash = createTokenHandoffHash({
+                            accessToken: token.accessToken,
+                            refreshToken: token.refreshToken,
+                            registrationRequired: token.registrationRequired,
+                            redirectTo: redirectUrl,
+                        });
                         window.location.href = handoffUrl.toString();
-                    } else {
-                        // Same domain logic
-                        localStorage.setItem("accessToken", token.accessToken);
-                        localStorage.setItem(
-                            "refreshToken",
-                            token.refreshToken,
-                        );
-
-                        if (token.registrationRequired) {
-                            saveRedirectUrl(redirectUrl);
-                            router.push("/auth/register");
-                        } else {
-                            if (isAbsoluteUrl(redirectUrl)) {
-                                window.location.href = redirectUrl;
-                            } else {
-                                router.push(redirectUrl);
-                            }
-                        }
+                        return;
                     }
+
+                    localStorage.setItem("accessToken", token.accessToken);
+                    localStorage.setItem("refreshToken", token.refreshToken);
+
+                    if (token.registrationRequired) {
+                        saveRedirectUrl(redirectUrl);
+                        router.push("/auth/register");
+                        return;
+                    }
+
+                    navigateToRedirectUrl(redirectUrl, router);
                 })
                 .catch((e) => setError(e.message));
         }
