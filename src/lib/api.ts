@@ -14,65 +14,66 @@ import {
     RefreshTokenRequest,
 } from "@/types";
 
-function getServerOrigin(): string | undefined {
+async function getServerOrigin(): Promise<string | undefined> {
     if (typeof window !== "undefined") {
         return undefined;
     }
-
-    const explicitOrigin = process.env.NEXT_PUBLIC_SITE_ORIGIN;
-    if (explicitOrigin) {
-        return explicitOrigin;
+    try {
+        const { headers } = await import("next/headers");
+        const reqHeaders = await headers();
+        const host = reqHeaders.get("host");
+        if (host) {
+            const isLocal =
+                host.startsWith("localhost") || host.startsWith("127.0.0.1");
+            const protocol = isLocal ? "http" : "https";
+            return `${protocol}://${host}`;
+        }
+    } catch {
+        // 요청 컨텍스트 외부 (빌드 시 등)
     }
-
-    const productionHost = process.env.NEXT_PUBLIC_PRODUCTION;
-    if (productionHost) {
-        return `https://${productionHost}`;
-    }
-
-    const localHost = process.env.NEXT_PUBLIC_LOCALHOST;
-    if (localHost) {
-        return `http://${localHost}`;
-    }
-
     return undefined;
 }
 
-function buildRequestHeaders(init?: RequestInit) {
-    const headers = new Headers(init?.headers);
+async function buildRequestHeaders(init?: RequestInit): Promise<Headers> {
+    const reqHeaders = new Headers(init?.headers);
 
-    if (!headers.has("Content-Type")) {
-        headers.set("Content-Type", "application/json");
+    if (!reqHeaders.has("Content-Type")) {
+        reqHeaders.set("Content-Type", "application/json");
     }
 
-    const origin = getServerOrigin();
-    if (origin && !headers.has("Origin")) {
-        headers.set("Origin", origin);
+    const origin = await getServerOrigin();
+    // console.log("[API] Origin:", origin);
+    if (origin && !reqHeaders.has("Origin")) {
+        reqHeaders.set("Origin", origin);
     }
 
-    return headers;
+    return reqHeaders;
 }
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
     const res = await fetch(url, {
         cache: "no-store",
         ...init,
-        headers: buildRequestHeaders(init),
+        headers: await buildRequestHeaders(init),
     });
     if (!res.ok) {
         throw new Error(`Failed to fetch ${url}: ${res.statusText}`);
     }
-    return res.json();
+    const data = await res.json();
+    // console.log(`[API] Success ${res.status} ${url}:`, data);
+    return data;
 }
 
 async function fetchEmpty(url: string, init?: RequestInit): Promise<void> {
     const res = await fetch(url, {
         cache: "no-store",
         ...init,
-        headers: buildRequestHeaders(init),
+        headers: await buildRequestHeaders(init),
     });
     if (!res.ok) {
         throw new Error(`Failed to fetch ${url}: ${res.statusText}`);
     }
+    // console.log(`[API] Success ${res.status} ${url}`);
 }
 
 export async function kakaoLogin(
