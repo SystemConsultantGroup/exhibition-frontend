@@ -12,17 +12,51 @@ import {
     TokenResponse,
     KakaoLoginRequest,
     RefreshTokenRequest,
-    SlugMapping,
 } from "@/types";
+
+function getServerOrigin(): string | undefined {
+    if (typeof window !== "undefined") {
+        return undefined;
+    }
+
+    const explicitOrigin = process.env.NEXT_PUBLIC_SITE_ORIGIN;
+    if (explicitOrigin) {
+        return explicitOrigin;
+    }
+
+    const productionHost = process.env.NEXT_PUBLIC_PRODUCTION;
+    if (productionHost) {
+        return `https://${productionHost}`;
+    }
+
+    const localHost = process.env.NEXT_PUBLIC_LOCALHOST;
+    if (localHost) {
+        return `http://${localHost}`;
+    }
+
+    return undefined;
+}
+
+function buildRequestHeaders(init?: RequestInit) {
+    const headers = new Headers(init?.headers);
+
+    if (!headers.has("Content-Type")) {
+        headers.set("Content-Type", "application/json");
+    }
+
+    const origin = getServerOrigin();
+    if (origin && !headers.has("Origin")) {
+        headers.set("Origin", origin);
+    }
+
+    return headers;
+}
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
     const res = await fetch(url, {
         cache: "no-store",
         ...init,
-        headers: {
-            "Content-Type": "application/json",
-            ...init?.headers,
-        },
+        headers: buildRequestHeaders(init),
     });
     if (!res.ok) {
         throw new Error(`Failed to fetch ${url}: ${res.statusText}`);
@@ -34,10 +68,7 @@ async function fetchEmpty(url: string, init?: RequestInit): Promise<void> {
     const res = await fetch(url, {
         cache: "no-store",
         ...init,
-        headers: {
-            "Content-Type": "application/json",
-            ...init?.headers,
-        },
+        headers: buildRequestHeaders(init),
     });
     if (!res.ok) {
         throw new Error(`Failed to fetch ${url}: ${res.statusText}`);
@@ -97,12 +128,6 @@ export async function getExhibitions(init?: RequestInit) {
     );
 }
 
-// 호환성을 위해 남겨두되 slug 값은 더 이상 사용하지 않는다.
-export async function getExhibitionBySlug(_slug: string, init?: RequestInit) {
-    const { items } = await getExhibitions(init);
-    return items[0];
-}
-
 export async function getExhibition(id: string, init?: RequestInit) {
     return fetchJson<Exhibition>(`${API_BASE_URL}/exhibitions/${id}`, init);
 }
@@ -114,10 +139,10 @@ export async function getCategories(init?: RequestInit) {
     );
 }
 
-export async function getCategoryBySlug(slug: string, init?: RequestInit) {
+export async function getCategoryByPath(pathValue: string, init?: RequestInit) {
     const { items } = await getCategories(init);
-    const decodedSlug = decodeURIComponent(slug);
-    return items.find((c) => c.name === decodedSlug || c.id === decodedSlug);
+    const decodedValue = decodeURIComponent(pathValue);
+    return items.find((c) => c.name === decodedValue || c.id === decodedValue);
 }
 
 export async function getClassifications(init?: RequestInit) {
@@ -261,10 +286,3 @@ export const getMediaUrl = (mediaId?: string | null) => {
     if (!mediaId) return undefined;
     return `${process.env.NEXT_PUBLIC_API_BASE_URL}/media/${mediaId}`;
 };
-
-export async function getSlugByDomain(domain: string, init?: RequestInit) {
-    return fetchJson<SlugMapping>(
-        `${API_BASE_URL}/exhibitions/slug?domain=${domain}`,
-        init,
-    );
-}

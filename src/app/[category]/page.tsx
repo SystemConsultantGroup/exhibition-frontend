@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "@/styles/Exhibition.module.css";
 import {
     getExhibitions,
-    getCategoryBySlug,
+    getCategoryByPath,
     getItems,
     getEventPeriods,
 } from "@/lib/api";
@@ -20,7 +20,7 @@ const PAGE_SIZE = 24;
 export default function CategoryPage() {
     const params = useParams();
     const searchParams = useSearchParams();
-    const { category: categorySlug } = params;
+    const { category: categoryPath } = params;
     const eventPeriodId = searchParams.get("eventPeriodId") || undefined;
     const sort = searchParams.get("sort") || undefined;
 
@@ -124,8 +124,8 @@ export default function CategoryPage() {
                 }
                 setExhibition(exhibitionData);
 
-                const categoryData = await getCategoryBySlug(
-                    categorySlug as string,
+                const categoryData = await getCategoryByPath(
+                    categoryPath as string,
                 );
                 if (!categoryData) {
                     return notFound();
@@ -169,7 +169,7 @@ export default function CategoryPage() {
         };
 
         fetchData();
-    }, [categorySlug, eventPeriodId, sort]);
+    }, [categoryPath, eventPeriodId, sort]);
 
     useEffect(() => {
         if (!sentinelRef.current || loading || loadingMore || !hasMore) {
@@ -224,7 +224,7 @@ export default function CategoryPage() {
                             <ItemCard
                                 key={item.id}
                                 item={item}
-                                href={`/${categorySlug}/${item.id}`}
+                                href={`/${categoryPath}/${item.id}`}
                                 showAdvisor={true}
                                 eventPeriod={eventPeriod}
                             />

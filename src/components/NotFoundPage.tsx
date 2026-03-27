@@ -1,21 +1,12 @@
-"use client";
-
 import Link from "next/link";
 import styles from "@/styles/Layout.module.css";
 import notFoundStyles from "@/styles/Home.module.css";
-import { usePathname } from "next/navigation";
 
-export default function NotFoundPage() {
-    let exhibitionSlug = "";
-    const path = usePathname();
+interface NotFoundPageProps {
+    exhibitionSlug?: string;
+}
 
-    if (path) {
-        const pathParts = path.split("/");
-        if (pathParts.length > 2) {
-            exhibitionSlug = pathParts[1];
-        }
-    }
-
+export default function NotFoundPage({ exhibitionSlug }: NotFoundPageProps) {
     return (
         <main className={styles.main}>
             <div className={notFoundStyles.container}>
