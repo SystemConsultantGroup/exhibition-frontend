@@ -50,7 +50,7 @@ export interface User {
 // 전시 (Exhibition)
 export interface Exhibition {
     id: string;
-    slug: string;
+    slug?: string;
     name: string;
     description?: string;
     logoMediaId?: string;
@@ -121,8 +121,4 @@ export interface EventPeriod {
     name: string;
     startTime: string;
     endTime: string;
-}
-
-export interface SlugMapping {
-    slug: string;
 }
