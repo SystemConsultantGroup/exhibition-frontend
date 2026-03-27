@@ -14,15 +14,13 @@ export interface TokenHandoffPayload {
 }
 
 export function getKakaoRedirectUri(): string {
-    const runtimeOrigin =
-        typeof window !== "undefined" ? window.location.origin : "";
     const configuredDomain = (PUBLIC_DOMAIN || "").trim();
     const configuredBaseUrl = configuredDomain
         ? configuredDomain.startsWith("http")
             ? configuredDomain
             : `https://${configuredDomain}`
         : "";
-    const baseUrl = (runtimeOrigin || configuredBaseUrl).replace(/\/$/, "");
+    const baseUrl = configuredBaseUrl.replace(/\/$/, "");
 
     if (!baseUrl) {
         return "";
