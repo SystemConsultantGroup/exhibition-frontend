@@ -1,0 +1,38 @@
+.container {
+    padding: 50px 20px;
+    text-align: center;
+}
+
+.list {
+    margin-top: 30px;
+}
+
+.listItem {
+    margin: 10px 0;
+    font-size: 1.2rem;
+}
+
+.link {
+    text-decoration: underline;
+    color: #003e21;
+}
+
+.errorCode {
+    opacity: 0.8;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 32px 16px;
+    }
+
+    .listItem {
+        font-size: 1rem;
+    }
+
+    .errorCode {
+        font-size: 1.2rem;
+    }
+}

@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, notFound } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { registerUser, getMyInfo } from "@/lib/api";
-import { consumeRedirectUrl, isAbsoluteUrl } from "@/lib/auth";
+import { consumeRedirectUrl, navigateToRedirectUrl } from "@/lib/auth";
 import { UserRegistration } from "@/types";
-import styles from "@/styles/Register.module.css";
-import LoadingPage from "@/components/LoadingPage";
+import styles from "@/styles/page/Register/index.module.css";
+import LoadingPage from "@/components/common/LoadingPage";
 
 export default function RegisterPage() {
     const router = useRouter();
@@ -24,7 +24,7 @@ export default function RegisterPage() {
     useEffect(() => {
         const token = localStorage.getItem("accessToken");
         if (!token) {
-            notFound();
+            router.replace("/");
             return;
         }
 
@@ -46,7 +46,7 @@ export default function RegisterPage() {
             .finally(() => {
                 setLoading(false);
             });
-    }, []);
+    }, [router]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -63,11 +63,7 @@ export default function RegisterPage() {
         try {
             await registerUser(formData, token);
             const redirectUrl = consumeRedirectUrl("/");
-            if (isAbsoluteUrl(redirectUrl)) {
-                window.location.href = redirectUrl;
-            } else {
-                router.push(redirectUrl);
-            }
+            navigateToRedirectUrl(redirectUrl, router);
         } catch (err) {
             setError(err instanceof Error ? err.message : "An error occurred.");
         } finally {
@@ -84,11 +80,7 @@ export default function RegisterPage() {
 
     const handleBack = () => {
         const redirectUrl = consumeRedirectUrl("/");
-        if (isAbsoluteUrl(redirectUrl)) {
-            window.location.href = redirectUrl;
-        } else {
-            router.push(redirectUrl);
-        }
+        navigateToRedirectUrl(redirectUrl, router);
     };
 
     if (loading) {
@@ -97,7 +89,7 @@ export default function RegisterPage() {
 
     return (
         <div className={styles.container}>
-            <h1 className={styles.title}>추가 정보 입력</h1>
+            <h1 className={styles.title}>정보 입력</h1>
             <form onSubmit={handleSubmit} className={styles.form}>
                 <select
                     name="userType"

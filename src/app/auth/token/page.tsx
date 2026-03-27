@@ -1,37 +1,50 @@
 "use client";
 
-import { useEffect } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import LoadingPage from "@/components/LoadingPage";
-import { isAbsoluteUrl, saveRedirectUrl } from "@/lib/auth";
+import { useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import LoadingPage from "@/components/common/LoadingPage";
+import {
+    navigateToRedirectUrl,
+    parseTokenHandoffHash,
+    saveRedirectUrl,
+} from "@/lib/auth";
 
 export default function TokenReceiverPage() {
-    const searchParams = useSearchParams();
     const router = useRouter();
 
-    const accessToken = searchParams.get("accessToken");
-    const refreshToken = searchParams.get("refreshToken");
-    const redirectTo = searchParams.get("redirectTo");
-    const registrationRequired =
-        searchParams.get("registrationRequired") === "true";
+    const handoff = useMemo(() => {
+        if (typeof window === "undefined") {
+            return {
+                accessToken: null,
+                refreshToken: null,
+                redirectTo: null,
+                registrationRequired: false,
+            };
+        }
+
+        return parseTokenHandoffHash(window.location.hash);
+    }, []);
+
+    const { accessToken, refreshToken, redirectTo, registrationRequired } =
+        handoff;
 
     const hasRequiredTokens = !!(accessToken && refreshToken && redirectTo);
 
     useEffect(() => {
         if (hasRequiredTokens) {
+            // 토큰 저장 후 URL에서 민감정보를 즉시 제거한다.
+            window.history.replaceState({}, "", window.location.pathname);
+
             localStorage.setItem("accessToken", accessToken);
             localStorage.setItem("refreshToken", refreshToken);
 
             if (registrationRequired) {
                 saveRedirectUrl(redirectTo);
                 router.push("/auth/register");
-            } else {
-                if (isAbsoluteUrl(redirectTo)) {
-                    window.location.href = redirectTo;
-                } else {
-                    router.push(redirectTo);
-                }
+                return;
             }
+
+            navigateToRedirectUrl(redirectTo, router);
         }
     }, [
         hasRequiredTokens,
