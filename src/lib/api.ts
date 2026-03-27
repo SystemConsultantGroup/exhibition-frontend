@@ -90,52 +90,39 @@ export async function getMyInfo(token: string, init?: RequestInit) {
     });
 }
 
-export async function getExhibitions(q?: string, init?: RequestInit) {
-    const query = q ? `?q=${encodeURIComponent(q)}` : "";
+export async function getExhibitions(init?: RequestInit) {
     return fetchJson<PaginationResponse<Exhibition>>(
-        `${API_BASE_URL}/exhibitions${query}`,
+        `${API_BASE_URL}/exhibitions`,
         init,
     );
 }
 
-// 슬러그(URL 경로)로 전시회 찾기
-export async function getExhibitionBySlug(slug: string, init?: RequestInit) {
-    // slug 검색 기능이 정상작동 하지 않아 undefined로 회피
-    // 빈 array를 반환해서 검색이 되지 않음
-    // 지금 수정하면 심각한 문제를 초래할 수 있음
-    const { items } = await getExhibitions(undefined, init);
-    return items.find(
-        (e) => e.slug === slug || e.name === decodeURIComponent(slug),
-    );
+// 호환성을 위해 남겨두되 slug 값은 더 이상 사용하지 않는다.
+export async function getExhibitionBySlug(_slug: string, init?: RequestInit) {
+    const { items } = await getExhibitions(init);
+    return items[0];
 }
 
 export async function getExhibition(id: string, init?: RequestInit) {
     return fetchJson<Exhibition>(`${API_BASE_URL}/exhibitions/${id}`, init);
 }
 
-export async function getCategories(exhibitionId: string, init?: RequestInit) {
+export async function getCategories(init?: RequestInit) {
     return fetchJson<PaginationResponse<Category>>(
-        `${API_BASE_URL}/categories?exhibitionId=${exhibitionId}`,
+        `${API_BASE_URL}/categories`,
         init,
     );
 }
 
-export async function getCategoryBySlug(
-    exhibitionId: string,
-    slug: string,
-    init?: RequestInit,
-) {
-    const { items } = await getCategories(exhibitionId, init);
+export async function getCategoryBySlug(slug: string, init?: RequestInit) {
+    const { items } = await getCategories(init);
     const decodedSlug = decodeURIComponent(slug);
     return items.find((c) => c.name === decodedSlug || c.id === decodedSlug);
 }
 
-export async function getClassifications(
-    exhibitionId: string,
-    init?: RequestInit,
-) {
+export async function getClassifications(init?: RequestInit) {
     return fetchJson<PaginationResponse<Classification>>(
-        `${API_BASE_URL}/classifications?exhibitionId=${exhibitionId}`,
+        `${API_BASE_URL}/classifications`,
         init,
     );
 }
@@ -148,7 +135,6 @@ export async function getClassification(id: string, init?: RequestInit) {
 }
 
 export interface GetItemsParams {
-    exhibitionId: string;
     categoryId?: string;
     eventPeriodId?: string;
     classificationId?: string;
@@ -159,7 +145,6 @@ export interface GetItemsParams {
 }
 
 export async function getItems(
-    exhibitionId: string,
     categoryId?: string,
     eventPeriodId?: string,
     classificationId?: string,
@@ -171,7 +156,6 @@ export async function getItems(
     init?: RequestInit,
 ) {
     const query = new URLSearchParams();
-    query.append("exhibitionId", exhibitionId);
     if (categoryId) query.append("categoryId", categoryId);
     if (eventPeriodId) query.append("eventPeriodId", eventPeriodId);
     if (classificationId) query.append("classificationId", classificationId);
@@ -195,14 +179,12 @@ export async function getItems(
 }
 
 export async function getItemsByQuery(
-    exhibitionId: string,
     q: string,
     eventPeriodId?: string,
     token?: string,
     init?: RequestInit,
 ) {
     return getItems(
-        exhibitionId,
         undefined,
         eventPeriodId,
         undefined,
@@ -255,23 +237,17 @@ export async function unlikeItem(
     });
 }
 
-export async function getBoards(exhibitionId: string, init?: RequestInit) {
-    return fetchJson<PaginationResponse<Board>>(
-        `${API_BASE_URL}/boards?exhibitionId=${exhibitionId}`,
-        init,
-    );
+export async function getBoards(init?: RequestInit) {
+    return fetchJson<PaginationResponse<Board>>(`${API_BASE_URL}/boards`, init);
 }
 
 export async function getBoard(id: string, init?: RequestInit) {
     return fetchJson<Board>(`${API_BASE_URL}/boards/${id}`, init);
 }
 
-export async function getEventPeriods(
-    exhibitionId: string,
-    init?: RequestInit,
-) {
+export async function getEventPeriods(init?: RequestInit) {
     return fetchJson<PaginationResponse<EventPeriod>>(
-        `${API_BASE_URL}/event-periods?exhibitionId=${exhibitionId}`,
+        `${API_BASE_URL}/event-periods`,
         init,
     );
 }

@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-    getExhibitionBySlug,
+    getExhibitions,
     getItems,
     getCategories,
     getEventPeriods,
 } from "@/lib/api";
-import { notFound, useParams, useSearchParams } from "next/navigation";
+import { notFound, useSearchParams } from "next/navigation";
 import ItemCard from "@/components/ItemCard";
 import styles from "@/styles/Exhibition.module.css";
 import { Category, EventPeriod, Exhibition, Item } from "@/types";
@@ -18,9 +18,7 @@ import LoadingPage from "@/components/LoadingPage";
 const PAGE_SIZE = 30;
 
 export default function SearchPage() {
-    const params = useParams();
     const searchParams = useSearchParams();
-    const { exhibition: exhibitionSlug } = params;
     const searchQuery = searchParams.get("q") || "";
     const eventPeriodId = searchParams.get("eventPeriodId") || undefined;
     const sort = searchParams.get("sort") || undefined;
@@ -80,7 +78,6 @@ export default function SearchPage() {
             const token = localStorage.getItem("accessToken") || undefined;
             const nextPage = page + 1;
             const response = await getItems(
-                exhibition.id,
                 undefined,
                 eventPeriodId,
                 undefined,
@@ -133,19 +130,15 @@ export default function SearchPage() {
             setTotal(0);
             setHasMore(true);
             try {
-                const exhibitionData = await getExhibitionBySlug(
-                    exhibitionSlug as string,
-                );
+                const { items: exhibitions } = await getExhibitions();
+                const exhibitionData = exhibitions[0];
                 if (!exhibitionData) {
                     return notFound();
                 }
                 setExhibition(exhibitionData);
 
                 const [eventPeriodsResponse, categoriesResponse] =
-                    await Promise.all([
-                        getEventPeriods(exhibitionData.id),
-                        getCategories(exhibitionData.id),
-                    ]);
+                    await Promise.all([getEventPeriods(), getCategories()]);
 
                 setAllEventPeriods(eventPeriodsResponse.items);
                 setCategories(categoriesResponse.items);
@@ -158,7 +151,6 @@ export default function SearchPage() {
 
                 const token = localStorage.getItem("accessToken") || undefined;
                 const itemsResponse = await getItems(
-                    exhibitionData.id,
                     undefined,
                     eventPeriodId,
                     undefined,
@@ -189,7 +181,7 @@ export default function SearchPage() {
         };
 
         fetchData();
-    }, [eventPeriodId, exhibitionSlug, searchQuery, sort]);
+    }, [eventPeriodId, searchQuery, sort]);
 
     useEffect(() => {
         if (
@@ -261,7 +253,7 @@ export default function SearchPage() {
                                         key={item.id}
                                         item={item}
                                         showAdvisor={true}
-                                        href={`/${exhibitionSlug}/${categorySlug}/${item.id}`}
+                                        href={`/${categorySlug}/${item.id}`}
                                         eventPeriod={eventPeriod}
                                     />
                                 );

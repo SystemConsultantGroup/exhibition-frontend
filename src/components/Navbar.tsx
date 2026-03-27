@@ -9,7 +9,7 @@ import { getMediaUrl, getMyInfo } from "@/lib/api";
 import { getKakaoLoginUrl, startKakaoLogin } from "@/lib/auth";
 import { User } from "@/types";
 import { useEffect, useState, FormEvent, useRef } from "react";
-import { useRouter, useParams, usePathname } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 
 interface NavbarProps {
     exhibition?: Exhibition | null;
@@ -19,8 +19,6 @@ interface NavbarProps {
 export default function Navbar({ categories, exhibition }: NavbarProps) {
     const [searchQuery, setSearchQuery] = useState("");
     const router = useRouter();
-    const params = useParams();
-    const exhibitionSlug = params.exhibition;
     const [user, setUser] = useState<User | null>(null);
     const [kakaoLoginUrl, setKakaoLoginUrl] = useState("");
     const pathname = usePathname();
@@ -62,7 +60,7 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
     const handleSearch = (e: FormEvent) => {
         e.preventDefault();
         if (searchQuery.trim()) {
-            router.push(`/${exhibitionSlug}/search?q=${searchQuery}`);
+            router.push(`/search?q=${searchQuery}`);
         }
     };
 
@@ -88,12 +86,12 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
 
     const logoText = (() => {
         if (exhibition?.logoMediaId) {
-            const text = exhibition.name || exhibitionSlug;
+            const text = exhibition.name;
             if (typeof text === "string") {
                 return text.split(" ").slice(1).join(" ");
             }
         }
-        return exhibition?.name || exhibitionSlug || "Home";
+        return exhibition?.name || "Home";
     })();
 
     const logoUrl = exhibition?.logoMediaId
@@ -104,10 +102,7 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
         <nav className={styles.navbar}>
             <div className={styles.container}>
                 <div className={styles.logo}>
-                    <Link
-                        href={`/${exhibitionSlug || ""}`}
-                        className={styles.logoLink}
-                    >
+                    <Link href="/" className={styles.logoLink}>
                         {logoUrl && (
                             <div className={styles.logoImageContainer}>
                                 <Image
@@ -125,7 +120,7 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
                     </Link>
                 </div>
                 <div className={styles.navbarRight}>
-                    {exhibitionSlug && (
+                    {exhibition && (
                         <form
                             onSubmit={handleSearch}
                             className={styles.searchBar}
@@ -186,11 +181,7 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
                     <ul className={styles.menu}>
                         {categories.map((cat) => (
                             <li key={cat.id} className={styles.menuItem}>
-                                <Link
-                                    href={`/${exhibitionSlug || ""}/${encodeURIComponent(
-                                        cat.name,
-                                    )}`}
-                                >
+                                <Link href={`/${encodeURIComponent(cat.name)}`}>
                                     {cat.name}
                                 </Link>
                             </li>

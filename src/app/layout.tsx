@@ -1,23 +1,26 @@
-"use client";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import FloatingButtons from "@/components/FloatingButtons";
+import { getExhibitions, getCategories } from "@/lib/api";
+import styles from "@/styles/Layout.module.css";
 
-import "@/styles/globals.css";
-
-export default function RootLayout({
+export default async function ExhibitionLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
+    const { items: exhibitions } = await getExhibitions();
+    const exhibition = exhibitions[0];
+    const { items: categories } = exhibition
+        ? await getCategories()
+        : { items: [] };
+
     return (
-        <html lang="ko" suppressHydrationWarning>
-            <body>
-                {/* 다크모드 전환 에러 방지용 코드 */}
-                <script
-                    dangerouslySetInnerHTML={{
-                        __html: `(function(){const a = localStorage.getItem("theme");document.documentElement.setAttribute("data-theme", a);})();`,
-                    }}
-                />
-                {children}
-            </body>
-        </html>
+        <div className={styles.wrapper}>
+            <Navbar categories={categories} exhibition={exhibition} />
+            <main className={styles.main}>{children}</main>
+            <Footer />
+            <FloatingButtons />
+        </div>
     );
 }

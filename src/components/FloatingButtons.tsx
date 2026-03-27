@@ -9,13 +9,10 @@ import {
     ArrowDownIcon,
     HomeIcon,
 } from "@/components/Icons";
-import { useParams } from "next/navigation";
 import Link from "next/link";
 
 export default function FloatingButtons() {
     const [theme, setTheme] = useState("dark");
-    const params = useParams();
-    const exhibitionSlug = params.exhibition;
 
     useEffect(() => {
         const current = document.documentElement.getAttribute("data-theme");
@@ -52,7 +49,7 @@ export default function FloatingButtons() {
                 {theme === "light" ? <MoonIcon /> : <SunIcon />}
             </button>
             <Link
-                href={`/${exhibitionSlug || ""}`}
+                href="/"
                 className={styles.button}
                 aria-label="홈으로 이동"
                 title="홈으로 이동"
