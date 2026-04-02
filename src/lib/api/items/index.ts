@@ -3,7 +3,7 @@ import { PaginationResponse, Item } from "@/types";
 import { fetchJson, fetchEmpty } from "@/lib/api/fetch";
 
 export interface GetItemsParams {
-    categoryId?: string;
+    categorySlug?: string;
     eventPeriodId?: string;
     classificationId?: string;
     q?: string;
@@ -13,7 +13,7 @@ export interface GetItemsParams {
 }
 
 export async function getItems(
-    categoryId?: string,
+    categorySlug?: string,
     eventPeriodId?: string,
     classificationId?: string,
     q?: string,
@@ -24,7 +24,7 @@ export async function getItems(
     init?: RequestInit,
 ) {
     const query = new URLSearchParams();
-    if (categoryId) query.append("categoryId", categoryId);
+    if (categorySlug) query.append("categorySlug", categorySlug);
     if (eventPeriodId) query.append("eventPeriodId", eventPeriodId);
     if (classificationId) query.append("classificationId", classificationId);
     if (q) query.append("q", q);

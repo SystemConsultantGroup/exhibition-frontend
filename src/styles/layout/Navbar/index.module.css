@@ -240,6 +240,22 @@
     background-color: var(--gray-light);
 }
 
+.favoriteButton {
+    background-color: transparent;
+    border: none;
+    cursor: not-allowed;
+    padding: 0;
+    font-size: 1rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--text-secondary-color);
+    font-family: inherit;
+}
+
+.favoriteButton:disabled {
+    opacity: 0.5;
+}
+
 @media (max-width: 768px) {
     .container {
         height: auto;

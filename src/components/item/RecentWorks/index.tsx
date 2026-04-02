@@ -42,7 +42,7 @@ export default function RecentWorks({
 
     const categoryMap = categories.reduce(
         (map, cat) => {
-            map[cat.id] = cat.name;
+            map[cat.id] = cat.slug;
             return map;
         },
         {} as Record<string, string>,
@@ -131,9 +131,8 @@ export default function RecentWorks({
 
             <div className={styles.grid}>
                 {visibleItems.map((item) => {
-                    const categorySlug = categoryMap[item.categoryId]
-                        ? encodeURIComponent(categoryMap[item.categoryId])
-                        : item.categoryId;
+                    const categorySlug =
+                        categoryMap[item.categoryId] || item.categoryId;
                     const eventPeriod = item.eventPeriodId
                         ? eventPeriodMap[item.eventPeriodId]
                         : undefined;

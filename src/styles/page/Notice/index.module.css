@@ -1,22 +1,4 @@
-/* ── 목록 페이지 (작품 목록 페이지와 동일 구조) ── */
-.mainSection {
-    padding: 40px 0;
-}
-
-.titleContainer {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 20px;
-}
-
-.sectionTitle {
-    font-size: 1.5rem;
-    margin-bottom: 20px;
-    border-bottom: 2px solid var(--primary-color);
-    display: inline-block;
-    padding-bottom: 5px;
-}
+/* ── 목록 페이지 ── */
 
 .noticeList {
     margin: 0;
@@ -70,7 +52,7 @@
 .category {
     font-weight: bold;
     color: var(--text-secondary-color);
-    font-size: 0.95rem;
+    font-size: 1.1rem;
 }
 
 .listButton {
@@ -91,7 +73,7 @@
 }
 
 .dateMeta {
-    font-size: 0.9rem;
+    font-size: 1.1rem;
     color: var(--text-secondary-color);
 }
 
@@ -105,16 +87,17 @@
     margin-top: 20px;
 }
 
+.contentFrame {
+    width: 100%;
+    height: 1px;
+    border: 0;
+    margin-top: 20px;
+    background: transparent;
+    display: block;
+    overflow: hidden;
+}
+
 @media (max-width: 768px) {
-    .mainSection {
-        padding: 24px 0;
-    }
-
-    .sectionTitle {
-        font-size: 1.2rem;
-        margin-bottom: 14px;
-    }
-
     .noticeLink {
         flex-direction: column;
         align-items: flex-start;
@@ -155,6 +138,10 @@
     }
 
     .dateMeta {
-        font-size: 0.82rem;
+        font-size: 0.95rem;
+    }
+
+    .contentFrame {
+        margin-top: 16px;
     }
 }

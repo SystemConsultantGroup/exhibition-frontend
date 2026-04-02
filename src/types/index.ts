@@ -68,6 +68,7 @@ export interface Exhibition {
 export interface Category {
     id: string;
     exhibitionId: string;
+    slug: string;
     name: string;
 }
 

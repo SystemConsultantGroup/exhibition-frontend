@@ -2,6 +2,38 @@ import { getBoard } from "@/lib/api";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import styles from "@/styles/page/Notice/index.module.css";
+import NoticeContentFrame from "@/components/common/NoticeContentFrame";
+
+function buildNoticeSrcDoc(rawHtml: string): string {
+    const sanitizedHtml = rawHtml
+        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+        .replace(/<link\b[^>]*>/gi, "");
+
+    return `<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.8;
+            color: #333;
+            word-break: break-word;
+        }
+
+        img, video, table, iframe {
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body>
+${sanitizedHtml}
+</body>
+</html>`;
+}
 
 export default async function NoticeDetailPage({
     params,
@@ -43,9 +75,10 @@ export default async function NoticeDetailPage({
                 </div>
             </header>
             <section className={styles.contentSection}>
-                <div
-                    className={styles.content}
-                    dangerouslySetInnerHTML={{ __html: notice.content || "" }}
+                <NoticeContentFrame
+                    title="공지사항 본문"
+                    className={styles.contentFrame}
+                    srcDoc={buildNoticeSrcDoc(notice.content || "")}
                 />
             </section>
         </div>

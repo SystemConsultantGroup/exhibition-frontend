@@ -1,19 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import styles from "@/styles/item/Exhibition/index.module.css";
-import {
-    getExhibitions,
-    getCategoryByPath,
-    getItems,
-    getEventPeriods,
-} from "@/lib/api";
+import { useMemo } from "react";
 import { notFound, useParams, useSearchParams } from "next/navigation";
-import ItemCard from "@/components/item/ItemCard";
-import { Category, EventPeriod, Exhibition, Item } from "@/types";
-import FilterControls from "@/components/filter/FilterControls";
-import SortControls from "@/components/filter/SortControls";
-import LoadingPage from "@/components/common/LoadingPage";
+import { EventPeriod } from "@/types";
+import ListPageSection from "@/components/common/ListPageSection";
+import InfiniteItemCardGrid from "@/components/item/InfiniteItemCardGrid";
+import useItemPageMeta from "@/lib/hooks/useItemPageMeta";
 
 const PAGE_SIZE = 24;
 
@@ -24,17 +16,10 @@ export default function CategoryPage() {
     const eventPeriodId = searchParams.get("eventPeriodId") || undefined;
     const sort = searchParams.get("sort") || undefined;
 
-    const [exhibition, setExhibition] = useState<Exhibition | null>(null);
-    const [category, setCategory] = useState<Category | null>(null);
-    const [items, setItems] = useState<Item[]>([]);
-    const [allEventPeriods, setAllEventPeriods] = useState<EventPeriod[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [loadingMore, setLoadingMore] = useState(false);
-    const [page, setPage] = useState(0);
-    const [total, setTotal] = useState(0);
-    const [hasMore, setHasMore] = useState(true);
-    const [errorMessage, setErrorMessage] = useState<string | null>(null);
-    const sentinelRef = useRef<HTMLDivElement | null>(null);
+    const { loading, exhibition, category, allEventPeriods } = useItemPageMeta({
+        categoryPath: categoryPath as string,
+        includeEventPeriods: true,
+    });
 
     const eventPeriodMap = useMemo(
         () =>
@@ -48,152 +33,8 @@ export default function CategoryPage() {
         [allEventPeriods],
     );
 
-    const mergeUniqueById = useCallback((prev: Item[], next: Item[]) => {
-        const map = new Map<string, Item>();
-        prev.forEach((item) => map.set(item.id, item));
-        next.forEach((item) => map.set(item.id, item));
-        return Array.from(map.values());
-    }, []);
-
-    const fetchNextPage = useCallback(async () => {
-        if (!exhibition || !category || loadingMore || loading || !hasMore) {
-            return;
-        }
-
-        setLoadingMore(true);
-        setErrorMessage(null);
-
-        try {
-            const token = localStorage.getItem("accessToken") || undefined;
-            const nextPage = page + 1;
-            const response = await getItems(
-                category.id,
-                eventPeriodId,
-                undefined,
-                undefined,
-                nextPage,
-                PAGE_SIZE,
-                sort,
-                token,
-            );
-
-            setItems((prev) => {
-                const merged = mergeUniqueById(prev, response.items);
-                const reachedEndByTotal =
-                    response.total > 0 && merged.length >= response.total;
-                const reachedEndByPageSize = response.items.length < PAGE_SIZE;
-                const noGrowth = merged.length === prev.length;
-                setHasMore(
-                    !(reachedEndByTotal || reachedEndByPageSize || noGrowth),
-                );
-                return merged;
-            });
-            setPage(response.page);
-            setTotal(response.total);
-        } catch (error) {
-            console.error("Failed to fetch next page:", error);
-            setHasMore(false);
-            setErrorMessage(
-                "추가 작품을 불러오는 중 문제가 발생했습니다. 잠시 후 다시 시도해주세요.",
-            );
-        } finally {
-            setLoadingMore(false);
-        }
-    }, [
-        category,
-        eventPeriodId,
-        exhibition,
-        hasMore,
-        loading,
-        loadingMore,
-        mergeUniqueById,
-        page,
-        sort,
-    ]);
-
-    useEffect(() => {
-        const fetchData = async () => {
-            setLoading(true);
-            setErrorMessage(null);
-            setHasMore(true);
-            try {
-                const { items: exhibitions } = await getExhibitions();
-                const exhibitionData = exhibitions[0];
-                if (!exhibitionData) {
-                    return notFound();
-                }
-                setExhibition(exhibitionData);
-
-                const categoryData = await getCategoryByPath(
-                    categoryPath as string,
-                );
-                if (!categoryData) {
-                    return notFound();
-                }
-                setCategory(categoryData);
-
-                const token = localStorage.getItem("accessToken");
-                const [itemsResponse, eventPeriodsResponse] = await Promise.all(
-                    [
-                        getItems(
-                            categoryData.id,
-                            eventPeriodId,
-                            undefined,
-                            undefined,
-                            undefined,
-                            PAGE_SIZE,
-                            sort,
-                            token || undefined,
-                        ),
-                        getEventPeriods(),
-                    ],
-                );
-                setItems(itemsResponse.items);
-                setPage(itemsResponse.page);
-                setTotal(itemsResponse.total);
-                setHasMore(
-                    itemsResponse.items.length === PAGE_SIZE &&
-                        (itemsResponse.total === 0 ||
-                            itemsResponse.items.length < itemsResponse.total),
-                );
-                setAllEventPeriods(eventPeriodsResponse.items);
-            } catch (error) {
-                console.error("Failed to fetch data:", error);
-                setHasMore(false);
-                setErrorMessage(
-                    "작품 목록을 불러오는 중 문제가 발생했습니다. 잠시 후 다시 시도해주세요.",
-                );
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchData();
-    }, [categoryPath, eventPeriodId, sort]);
-
-    useEffect(() => {
-        if (!sentinelRef.current || loading || loadingMore || !hasMore) {
-            return;
-        }
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (entries[0].isIntersecting) {
-                    fetchNextPage();
-                }
-            },
-            { rootMargin: "200px" },
-        );
-
-        observer.observe(sentinelRef.current);
-
-        return () => {
-            observer.disconnect();
-        };
-    }, [fetchNextPage, hasMore, loading, loadingMore]);
-
     if (loading) {
-        return <LoadingPage />;
+        return null;
     }
 
     if (!exhibition || !category) {
@@ -201,42 +42,19 @@ export default function CategoryPage() {
     }
 
     return (
-        <div className="container">
-            <section className={styles.mainSection}>
-                <div className={styles.titleContainer}>
-                    <h2 className={styles.sectionTitle}>
-                        {category.name.toUpperCase()}
-                    </h2>
-                    <div className={styles.controlsGroup}>
-                        <FilterControls eventPeriods={allEventPeriods} />
-                        <SortControls />
-                    </div>
-                </div>
-
-                {errorMessage && <p>{errorMessage}</p>}
-
-                <div className={styles.grid}>
-                    {items.map((item) => {
-                        const eventPeriod = item.eventPeriodId
-                            ? eventPeriodMap[item.eventPeriodId]
-                            : undefined;
-                        return (
-                            <ItemCard
-                                key={item.id}
-                                item={item}
-                                href={`/${categoryPath}/${item.id}`}
-                                showAdvisor={true}
-                                eventPeriod={eventPeriod}
-                            />
-                        );
-                    })}
-                </div>
-
-                <div ref={sentinelRef}>
-                    {loadingMore && <p>더 불러오는 중...</p>}
-                    {!hasMore && total > 0 && <p>모든 작품을 불러왔습니다.</p>}
-                </div>
-            </section>
-        </div>
+        <ListPageSection
+            title={category.name.toUpperCase()}
+            eventPeriods={allEventPeriods}
+        >
+            <InfiniteItemCardGrid
+                categorySlug={category.slug}
+                eventPeriodId={eventPeriodId}
+                sort={sort}
+                pageSize={PAGE_SIZE}
+                eventPeriodMap={eventPeriodMap}
+                fixedCategoryPath={categoryPath as string}
+                emptyMessage="작품이 없습니다."
+            />
+        </ListPageSection>
     );
 }

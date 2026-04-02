@@ -98,7 +98,7 @@ export default function DetailPage() {
         return notFound();
     }
 
-    const categoryName = decodeURIComponent(category as string);
+    const categorySlug = category as string;
     const posterUrl = item.posterMediaId
         ? getMediaUrl(item.posterMediaId)
         : undefined;
@@ -157,10 +157,10 @@ export default function DetailPage() {
                     <div className={styles.meta}>
                         <span className={styles.category}>
                             <Link
-                                href={`/${encodeURIComponent(category as string)}`}
+                                href={`/${categorySlug}`}
                                 className={styles.clickableMeta}
                             >
-                                {categoryName}
+                                {categorySlug}
                             </Link>
                         </span>
                         {eventPeriod && (

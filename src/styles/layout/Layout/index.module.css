@@ -2,8 +2,14 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    width: 100vw;
+    width: 100%;
 }
+
+/* @media (max-width: 768px) {
+    .wrapper {
+        width: 100%;
+    }
+} */
 
 .main {
     flex: 1;
