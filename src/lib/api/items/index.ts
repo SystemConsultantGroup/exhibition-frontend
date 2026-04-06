@@ -2,16 +2,6 @@ import { API_BASE_URL } from "@/config";
 import { PaginationResponse, Item } from "@/types";
 import { fetchJson, fetchEmpty } from "@/lib/api/fetch";
 
-export interface GetItemsParams {
-    categorySlug?: string;
-    eventPeriodId?: string;
-    classificationId?: string;
-    q?: string;
-    page?: number;
-    size?: number;
-    sort?: string;
-}
-
 export async function getItems(
     categorySlug?: string,
     eventPeriodId?: string,
@@ -43,25 +33,6 @@ export async function getItems(
             ...init,
             headers,
         },
-    );
-}
-
-export async function getItemsByQuery(
-    q: string,
-    eventPeriodId?: string,
-    token?: string,
-    init?: RequestInit,
-) {
-    return getItems(
-        undefined,
-        eventPeriodId,
-        undefined,
-        q,
-        undefined,
-        undefined,
-        undefined,
-        token,
-        init,
     );
 }
 

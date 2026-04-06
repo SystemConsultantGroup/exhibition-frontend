@@ -1,10 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Item, Category, EventPeriod } from "@/types";
 import ItemCard from "@/components/item/ItemCard";
 import styles from "@/styles/item/Exhibition/index.module.css";
 import { getItems } from "@/lib/api";
+import { mergeUniqueItems, calculateHasMore } from "@/lib/pagination";
+import {
+    createCategorySlugLookup,
+    createEventPeriodLookup,
+} from "@/lib/mappers/itemMaps";
 
 interface RecentWorksProps {
     items: Item[];
@@ -40,20 +45,14 @@ export default function RecentWorks({
             (totalItems === 0 || items.length < totalItems),
     );
 
-    const categoryMap = categories.reduce(
-        (map, cat) => {
-            map[cat.id] = cat.slug;
-            return map;
-        },
-        {} as Record<string, string>,
+    const getCategorySlug = useMemo(
+        () => createCategorySlugLookup(categories),
+        [categories],
     );
 
-    const eventPeriodMap = eventPeriods.reduce(
-        (map, period) => {
-            map[period.id] = period;
-            return map;
-        },
-        {} as Record<string, EventPeriod>,
+    const getEventPeriod = useMemo(
+        () => createEventPeriodLookup(eventPeriods),
+        [eventPeriods],
     );
 
     const visibleItems = loadedItems.slice(0, visibleCount);
@@ -89,30 +88,23 @@ export default function RecentWorks({
             );
 
             setLoadedItems((prevItems) => {
-                const existingIds = new Set(prevItems.map((item) => item.id));
-                const newItems = nextPageResponse.items.filter(
-                    (item) => !existingIds.has(item.id),
+                const merged = mergeUniqueItems(
+                    prevItems,
+                    nextPageResponse.items,
                 );
-
-                const merged = [...prevItems, ...newItems];
-                const reachedEndByTotal =
-                    nextPageResponse.total > 0 &&
-                    merged.length >= nextPageResponse.total;
-                const reachedEndByPageSize =
-                    nextPageResponse.items.length < initialPageSize;
-                const noGrowth = merged.length === prevItems.length;
-
                 setHasMore(
-                    !(reachedEndByTotal || reachedEndByPageSize || noGrowth),
+                    calculateHasMore(
+                        merged.length,
+                        prevItems.length,
+                        nextPageResponse.items.length,
+                        initialPageSize,
+                        nextPageResponse.total,
+                    ),
                 );
 
                 return merged;
             });
 
-            // If the API returns an empty page, stop requesting further pages.
-            if (nextPageResponse.items.length === 0) {
-                setHasMore(false);
-            }
             setNextPageToLoad((prevPage) => prevPage + 1);
         } catch {
             setLoadError("작품을 더 불러오지 못했습니다. 다시 시도해주세요.");
@@ -126,15 +118,14 @@ export default function RecentWorks({
         <section className={styles.mainSection}>
             <div className={styles.titleContainer}>
                 <h2 className={styles.sectionTitle}>최근 작품</h2>
-                {/* <SortControls /> */}
             </div>
 
             <div className={styles.grid}>
                 {visibleItems.map((item) => {
                     const categorySlug =
-                        categoryMap[item.categoryId] || item.categoryId;
+                        getCategorySlug(item.categoryId) || item.categoryId;
                     const eventPeriod = item.eventPeriodId
-                        ? eventPeriodMap[item.eventPeriodId]
+                        ? getEventPeriod(item.eventPeriodId)
                         : undefined;
                     return (
                         <ItemCard

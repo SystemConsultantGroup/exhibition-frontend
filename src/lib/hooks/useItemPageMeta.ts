@@ -26,7 +26,7 @@ type UseItemPageMetaResult = {
 export default function useItemPageMeta({
     categoryPath,
     includeCategories = false,
-    includeEventPeriods = false,
+    includeEventPeriods = true,
 }: UseItemPageMetaOptions): UseItemPageMetaResult {
     const [loading, setLoading] = useState(true);
     const [exhibition, setExhibition] = useState<Exhibition | null>(null);

@@ -8,10 +8,3 @@ export async function getClassifications(init?: RequestInit) {
         init,
     );
 }
-
-export async function getClassification(id: string, init?: RequestInit) {
-    return fetchJson<Classification>(
-        `${API_BASE_URL}/classifications/${id}`,
-        init,
-    );
-}

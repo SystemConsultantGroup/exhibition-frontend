@@ -1,23 +1,21 @@
 import ItemCard from "@/components/item/ItemCard";
 import styles from "@/styles/item/Exhibition/index.module.css";
-import { EventPeriod, Item } from "@/types";
+import { Item } from "@/types";
+import { useItemLookups } from "@/lib/contexts/ItemLookupsContext";
 
 type ItemCardGridProps = {
     items: Item[];
     getHref: (item: Item) => string;
-    eventPeriodMap?: Record<string, EventPeriod>;
 };
 
-export default function ItemCardGrid({
-    items,
-    getHref,
-    eventPeriodMap,
-}: ItemCardGridProps) {
+export default function ItemCardGrid({ items, getHref }: ItemCardGridProps) {
+    const { getEventPeriod } = useItemLookups();
+
     return (
         <div className={styles.grid}>
             {items.map((item) => {
                 const eventPeriod = item.eventPeriodId
-                    ? eventPeriodMap?.[item.eventPeriodId]
+                    ? getEventPeriod(item.eventPeriodId)
                     : undefined;
 
                 return (

@@ -1,8 +1,9 @@
 import { getBoard } from "@/lib/api";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import styles from "@/styles/page/Notice/index.module.css";
+import headerStyles from "@/styles/common/DetailHeader/index.module.css";
 import NoticeContentFrame from "@/components/common/NoticeContentFrame";
+import DetailPageHeader from "@/components/common/DetailPageHeader";
 
 function buildNoticeSrcDoc(rawHtml: string): string {
     const sanitizedHtml = rawHtml
@@ -48,17 +49,13 @@ export default async function NoticeDetailPage({
     }
 
     return (
-        <div className={`container ${styles.detailContainer}`}>
-            <header className={styles.header}>
-                <div className={styles.metaRow}>
-                    <span className={styles.category}>공지사항</span>
-                    <Link href="/notice" className={styles.listButton}>
-                        목록으로
-                    </Link>
-                </div>
-                <h1 className={styles.title}>{notice.title}</h1>
-                <div className={styles.metaRow}>
-                    <div className={styles.dateMeta}>
+        <div className={`container ${headerStyles.detailContainer}`}>
+            <DetailPageHeader
+                category="공지사항"
+                backHref="/notice"
+                title={notice.title}
+                meta={
+                    <>
                         <span>
                             작성일:{" "}
                             {new Date(notice.createdAt).toLocaleDateString()}
@@ -71,9 +68,9 @@ export default async function NoticeDetailPage({
                                 ).toLocaleDateString()}
                             </span>
                         )}
-                    </div>
-                </div>
-            </header>
+                    </>
+                }
+            />
             <section className={styles.contentSection}>
                 <NoticeContentFrame
                     title="공지사항 본문"

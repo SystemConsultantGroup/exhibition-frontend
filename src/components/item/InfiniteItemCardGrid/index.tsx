@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getItems } from "@/lib/api";
-import { EventPeriod, Item } from "@/types";
+import { Item } from "@/types";
+import { mergeUniqueItems, calculateHasMore } from "@/lib/pagination";
+import { useItemLookups } from "@/lib/contexts/ItemLookupsContext";
 import ItemCardGrid from "@/components/item/ItemCardGrid";
 
 type InfiniteItemCardGridProps = {
@@ -10,10 +12,7 @@ type InfiniteItemCardGridProps = {
     searchQuery?: string;
     eventPeriodId?: string;
     sort?: string;
-    pageSize: number;
-    eventPeriodMap?: Record<string, EventPeriod>;
-    categoryMap?: Record<string, string>;
-    fixedCategoryPath?: string;
+    pageSize?: number;
     emptyMessage: string;
     skipFetch?: boolean;
     onTotalChange?: (total: number) => void;
@@ -24,14 +23,12 @@ export default function InfiniteItemCardGrid({
     searchQuery,
     eventPeriodId,
     sort,
-    pageSize,
-    eventPeriodMap,
-    categoryMap,
-    fixedCategoryPath,
+    pageSize = 24,
     emptyMessage,
     skipFetch = false,
     onTotalChange,
 }: InfiniteItemCardGridProps) {
+    const { getCategorySlug } = useItemLookups();
     const [items, setItems] = useState<Item[]>([]);
     const [loading, setLoading] = useState(true);
     const [loadingMore, setLoadingMore] = useState(false);
@@ -48,13 +45,6 @@ export default function InfiniteItemCardGrid({
         },
         [onTotalChange],
     );
-
-    const mergeUniqueById = useCallback((prev: Item[], next: Item[]) => {
-        const map = new Map<string, Item>();
-        prev.forEach((item) => map.set(item.id, item));
-        next.forEach((item) => map.set(item.id, item));
-        return Array.from(map.values());
-    }, []);
 
     const fetchNextPage = useCallback(async () => {
         if (skipFetch || loading || loadingMore || !hasMore) {
@@ -79,13 +69,15 @@ export default function InfiniteItemCardGrid({
             );
 
             setItems((prev) => {
-                const merged = mergeUniqueById(prev, response.items);
-                const reachedEndByTotal =
-                    response.total > 0 && merged.length >= response.total;
-                const reachedEndByPageSize = response.items.length < pageSize;
-                const noGrowth = merged.length === prev.length;
+                const merged = mergeUniqueItems(prev, response.items);
                 setHasMore(
-                    !(reachedEndByTotal || reachedEndByPageSize || noGrowth),
+                    calculateHasMore(
+                        merged.length,
+                        prev.length,
+                        response.items.length,
+                        pageSize,
+                        response.total,
+                    ),
                 );
                 return merged;
             });
@@ -107,7 +99,6 @@ export default function InfiniteItemCardGrid({
         hasMore,
         loading,
         loadingMore,
-        mergeUniqueById,
         page,
         pageSize,
         searchQuery,
@@ -207,15 +198,13 @@ export default function InfiniteItemCardGrid({
 
     const resolveHref = useCallback(
         (item: Item) => {
-            if (fixedCategoryPath) {
-                return `/${fixedCategoryPath}/${item.id}`;
-            }
-
-            const categoryResolved =
-                categoryMap?.[item.categoryId] || item.categoryId;
-            return `/${categoryResolved}/${item.id}`;
+            const slug =
+                categorySlug ||
+                getCategorySlug(item.categoryId) ||
+                item.categoryId;
+            return `/${slug}/${item.id}`;
         },
-        [categoryMap, fixedCategoryPath],
+        [categorySlug, getCategorySlug],
     );
 
     if (loading) {
@@ -228,11 +217,7 @@ export default function InfiniteItemCardGrid({
 
             {items.length > 0 ? (
                 <>
-                    <ItemCardGrid
-                        items={items}
-                        eventPeriodMap={eventPeriodMap}
-                        getHref={resolveHref}
-                    />
+                    <ItemCardGrid items={items} getHref={resolveHref} />
 
                     <div ref={sentinelRef}>
                         {loadingMore && <p>더 불러오는 중...</p>}
