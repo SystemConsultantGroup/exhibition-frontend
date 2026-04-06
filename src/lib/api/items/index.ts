@@ -2,18 +2,8 @@ import { API_BASE_URL } from "@/config";
 import { PaginationResponse, Item } from "@/types";
 import { fetchJson, fetchEmpty } from "@/lib/api/fetch";
 
-export interface GetItemsParams {
-    categoryId?: string;
-    eventPeriodId?: string;
-    classificationId?: string;
-    q?: string;
-    page?: number;
-    size?: number;
-    sort?: string;
-}
-
 export async function getItems(
-    categoryId?: string,
+    categorySlug?: string,
     eventPeriodId?: string,
     classificationId?: string,
     q?: string,
@@ -24,7 +14,7 @@ export async function getItems(
     init?: RequestInit,
 ) {
     const query = new URLSearchParams();
-    if (categoryId) query.append("categoryId", categoryId);
+    if (categorySlug) query.append("categorySlug", categorySlug);
     if (eventPeriodId) query.append("eventPeriodId", eventPeriodId);
     if (classificationId) query.append("classificationId", classificationId);
     if (q) query.append("q", q);
@@ -43,25 +33,6 @@ export async function getItems(
             ...init,
             headers,
         },
-    );
-}
-
-export async function getItemsByQuery(
-    q: string,
-    eventPeriodId?: string,
-    token?: string,
-    init?: RequestInit,
-) {
-    return getItems(
-        undefined,
-        eventPeriodId,
-        undefined,
-        q,
-        undefined,
-        undefined,
-        undefined,
-        token,
-        init,
     );
 }
 

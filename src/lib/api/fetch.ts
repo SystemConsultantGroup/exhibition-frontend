@@ -73,6 +73,15 @@ async function buildRequestHeaders(init?: RequestInit): Promise<Headers> {
     return reqHeaders;
 }
 
+export class FetchError extends Error {
+    status: number;
+    constructor(message: string, status: number) {
+        super(message);
+        this.name = "FetchError";
+        this.status = status;
+    }
+}
+
 export async function fetchJson<T>(
     url: string,
     init?: RequestInit,
@@ -83,7 +92,10 @@ export async function fetchJson<T>(
         headers: await buildRequestHeaders(init),
     });
     if (!res.ok) {
-        throw new Error(`Failed to fetch ${url}: ${res.statusText}`);
+        throw new FetchError(
+            `Failed to fetch ${url}: ${res.statusText}`,
+            res.status,
+        );
     }
     const data = await res.json();
     return data;
@@ -99,6 +111,9 @@ export async function fetchEmpty(
         headers: await buildRequestHeaders(init),
     });
     if (!res.ok) {
-        throw new Error(`Failed to fetch ${url}: ${res.statusText}`);
+        throw new FetchError(
+            `Failed to fetch ${url}: ${res.statusText}`,
+            res.status,
+        );
     }
 }

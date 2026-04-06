@@ -241,13 +241,17 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
                         </button>
                     )}
                     <ul ref={menuRef} className={styles.menu}>
+                        <li className={styles.menuItem}>
+                            <Link href="/all">전체</Link>
+                        </li>
                         {categories.map((cat) => (
                             <li key={cat.id} className={styles.menuItem}>
-                                <Link href={`/${encodeURIComponent(cat.name)}`}>
-                                    {cat.name}
-                                </Link>
+                                <Link href={`/${cat.slug}`}>{cat.name}</Link>
                             </li>
                         ))}
+                        <li className={styles.menuItem}>
+                            <Link href="/best">우수작</Link>
+                        </li>
                     </ul>
                     {canScrollRight && (
                         <button

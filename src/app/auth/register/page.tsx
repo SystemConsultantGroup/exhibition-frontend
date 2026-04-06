@@ -99,8 +99,8 @@ export default function RegisterPage() {
                 >
                     <option value="VISITOR">방문객</option>
                     <option value="STUDENT">학생</option>
-                    <option value="STAFF">교직원</option>
                     <option value="PROFESSOR">교수</option>
+                    <option value="STAFF">직원</option>
                 </select>
                 <input
                     type="text"

@@ -32,7 +32,7 @@ export default function FilterControls({ eventPeriods }: FilterControlsProps) {
             onChange={handleFilterChange}
             className={styles.select}
         >
-            <option value="ALL">발표회차 전체</option>
+            <option value="ALL">발표 연도/학기</option>
             {eventPeriods.map((ep) => (
                 <option key={ep.id} value={ep.id}>
                     {ep.name}

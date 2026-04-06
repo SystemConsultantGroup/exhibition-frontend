@@ -24,10 +24,8 @@ export default function SortControls({
     };
 
     const sortOptions = [
-        { value: "id,desc", label: "정렬" },
-        { value: "eventPeriod,asc", label: "발표회차" },
-        { value: "participantNames,asc", label: "발표자명" },
-        { value: "advisorNames,asc", label: "지도교수명" },
+        { value: "id,desc", label: "최신 발표순" },
+        { value: "id,asc", label: "오래된 발표순" },
     ];
 
     return (

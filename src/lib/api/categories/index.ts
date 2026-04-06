@@ -9,8 +9,8 @@ export async function getCategories(init?: RequestInit) {
     );
 }
 
-export async function getCategoryByPath(pathValue: string, init?: RequestInit) {
+export async function getCategoryBySlug(slug: string, init?: RequestInit) {
     const { items } = await getCategories(init);
-    const decodedValue = decodeURIComponent(pathValue);
-    return items.find((c) => c.name === decodedValue || c.id === decodedValue);
+    const decodedSlug = decodeURIComponent(slug);
+    return items.find((c) => c.slug === decodedSlug);
 }
