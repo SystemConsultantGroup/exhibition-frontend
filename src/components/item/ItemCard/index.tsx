@@ -3,7 +3,11 @@ import Image from "next/image";
 import styles from "@/styles/item/Exhibition/index.module.css";
 import { Item, EventPeriod } from "@/types";
 import { getMediaUrl } from "@/lib/api";
-import { HeartIcon, FilledHeartIcon } from "@/components/common/Icons";
+import {
+    HeartIcon,
+    FilledHeartIcon,
+    CrownIcon,
+} from "@/components/common/Icons";
 
 interface ItemCardProps {
     item: Item;
@@ -40,7 +44,14 @@ export default function ItemCard({
                 )}
             </div>
             <div className={styles.cardInfo}>
-                <div className={styles.cardTitle}>{item.title}</div>
+                <div className={styles.cardTitle}>
+                    {item.title}
+                    {item.awarded && (
+                        <span className={styles.crownIcon}>
+                            <CrownIcon size={18} />
+                        </span>
+                    )}
+                </div>
                 <div className={styles.cardMeta}>
                     {item.participantNames.replace("^,", "")}
                     {showAdvisor && item.advisorNames && (

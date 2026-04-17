@@ -87,6 +87,7 @@ export interface Item {
     thumbnailMediaId?: string;
     posterMediaId?: string;
     presentationVideoMediaId?: string;
+    awarded?: boolean;
     likes: number;
     isLike: boolean;
 }

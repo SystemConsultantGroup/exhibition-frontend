@@ -85,6 +85,9 @@ export default function RecentWorks({
                 nextPageToLoad,
                 initialPageSize,
                 sort,
+                undefined,
+                undefined,
+                true,
             );
 
             setLoadedItems((prevItems) => {
@@ -117,7 +120,7 @@ export default function RecentWorks({
     return (
         <section className={styles.mainSection}>
             <div className={styles.titleContainer}>
-                <h2 className={styles.sectionTitle}>최근 작품</h2>
+                <h2 className={styles.sectionTitle}>최근 우수작</h2>
             </div>
 
             <div className={styles.grid}>
