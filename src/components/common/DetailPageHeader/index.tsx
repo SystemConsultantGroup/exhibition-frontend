@@ -5,7 +5,7 @@ import styles from "@/styles/common/DetailHeader/index.module.css";
 type DetailPageHeaderProps = {
     category: ReactNode;
     backHref: string;
-    title: string;
+    title: ReactNode;
     meta?: ReactNode;
     action?: ReactNode;
 };

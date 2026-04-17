@@ -1,16 +1,20 @@
-import ListPageSection from "@/components/common/ListPageSection";
+"use client";
+
+import useItemQueryParams from "@/lib/hooks/useItemQueryParams";
+import ItemPageShell from "@/components/item/ItemPageShell";
+import InfiniteItemCardGrid from "@/components/item/InfiniteItemCardGrid";
 
 export default function BestPage() {
+    const { eventPeriodId, sort } = useItemQueryParams();
+
     return (
-        <ListPageSection title="우수작" controls={false}>
-            <p
-                style={{
-                    marginTop: "40px",
-                    color: "var(--text-secondary-color)",
-                }}
-            >
-                우수작 선정 결과를 준비 중입니다.
-            </p>
-        </ListPageSection>
+        <ItemPageShell title="우수작">
+            <InfiniteItemCardGrid
+                eventPeriodId={eventPeriodId}
+                sort={sort}
+                emptyMessage="우수작이 없습니다."
+                awarded={true}
+            />
+        </ItemPageShell>
     );
 }

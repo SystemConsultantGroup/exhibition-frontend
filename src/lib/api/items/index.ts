@@ -12,6 +12,7 @@ export async function getItems(
     sort?: string,
     token?: string,
     init?: RequestInit,
+    awarded?: boolean | null,
 ) {
     const query = new URLSearchParams();
     if (categorySlug) query.append("categorySlug", categorySlug);
@@ -21,6 +22,8 @@ export async function getItems(
     if (page !== undefined) query.append("page", page.toString());
     if (size !== undefined) query.append("size", size.toString());
     if (sort) query.append("sort", sort);
+    if (awarded !== undefined && awarded !== null)
+        query.append("awarded", awarded.toString());
 
     const headers: HeadersInit = {};
     if (token) {

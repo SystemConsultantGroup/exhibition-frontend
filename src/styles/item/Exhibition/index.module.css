@@ -57,6 +57,16 @@
     margin-bottom: 5px;
 }
 
+.crownIcon {
+    display: inline-flex;
+    align-items: center;
+    color: #f5a623;
+    margin-left: 4px;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+}
+
 .cardMeta {
     font-size: 0.9rem;
     color: var(--text-secondary-color);

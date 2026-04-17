@@ -16,6 +16,7 @@ type InfiniteItemCardGridProps = {
     emptyMessage: string;
     skipFetch?: boolean;
     onTotalChange?: (total: number) => void;
+    awarded?: boolean | null;
 };
 
 export default function InfiniteItemCardGrid({
@@ -27,6 +28,7 @@ export default function InfiniteItemCardGrid({
     emptyMessage,
     skipFetch = false,
     onTotalChange,
+    awarded,
 }: InfiniteItemCardGridProps) {
     const { getCategorySlug } = useItemLookups();
     const [items, setItems] = useState<Item[]>([]);
@@ -66,6 +68,8 @@ export default function InfiniteItemCardGrid({
                 pageSize,
                 sort,
                 token,
+                undefined,
+                awarded,
             );
 
             setItems((prev) => {
@@ -94,6 +98,7 @@ export default function InfiniteItemCardGrid({
             setLoadingMore(false);
         }
     }, [
+        awarded,
         categorySlug,
         eventPeriodId,
         hasMore,
@@ -137,6 +142,8 @@ export default function InfiniteItemCardGrid({
                     pageSize,
                     sort,
                     token,
+                    undefined,
+                    awarded,
                 );
 
                 setItems(response.items);
@@ -161,6 +168,7 @@ export default function InfiniteItemCardGrid({
 
         fetchInitialPage();
     }, [
+        awarded,
         categorySlug,
         eventPeriodId,
         pageSize,

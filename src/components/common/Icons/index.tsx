@@ -146,3 +146,16 @@ export const DownloadIcon = () => (
         <line x1="12" y1="15" x2="12" y2="3"></line>
     </svg>
 );
+
+export const CrownIcon = ({ size = 16 }: { size?: number }) => (
+    <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        stroke="none"
+        aria-label="수상작"
+    >
+        <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm0 2h14v2H5v-2z" />
+    </svg>
+);
