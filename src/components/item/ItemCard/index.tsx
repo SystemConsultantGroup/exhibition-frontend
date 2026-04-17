@@ -45,12 +45,12 @@ export default function ItemCard({
             </div>
             <div className={styles.cardInfo}>
                 <div className={styles.cardTitle}>
-                    {item.title}
                     {item.awarded && (
                         <span className={styles.crownIcon}>
                             <CrownIcon size={18} />
                         </span>
                     )}
+                    {item.title}
                 </div>
                 <div className={styles.cardMeta}>
                     {item.participantNames.replace("^,", "")}

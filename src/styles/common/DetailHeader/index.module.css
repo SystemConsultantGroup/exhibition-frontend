@@ -48,7 +48,7 @@
     display: inline-flex;
     align-items: center;
     color: #f5a623;
-    margin-left: 8px;
+    margin-right: 8px;
     vertical-align: middle;
     position: relative;
     top: -2px;
@@ -94,5 +94,59 @@
     .listButton {
         font-size: 0.95rem;
         align-self: flex-start;
+    }
+}
+
+.participantList {
+    display: inline;
+}
+
+.participantName {
+    cursor: pointer;
+    position: relative;
+    transition:
+        color 0.15s,
+        border-color 0.15s;
+}
+
+.participantName:hover {
+    color: var(--primary-color);
+    border-bottom: 1px solid var(--primary-color);
+}
+
+.tooltip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: var(--text-color);
+    color: var(--bg-color);
+    font-size: 0.8rem;
+    padding: 5px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 10;
+    animation: tooltipFadeIn 0.15s ease;
+}
+
+.tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: var(--text-color);
+}
+
+@keyframes tooltipFadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
     }
 }

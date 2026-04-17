@@ -16,6 +16,7 @@ import { EventPeriod, Exhibition, Item } from "@/types";
 import LoadingPage from "@/components/common/LoadingPage";
 import DetailPageHeader from "@/components/common/DetailPageHeader";
 import PosterSection from "@/components/item/PosterSection";
+import ParticipantNames from "@/components/common/ParticipantNames";
 import { CrownIcon } from "@/components/common/Icons";
 
 export default function DetailPage() {
@@ -103,17 +104,20 @@ export default function DetailPage() {
                 backHref={`/${categorySlug}`}
                 title={
                     <>
-                        {item.title}
                         {item.awarded && (
                             <span className={headerStyles.crownIcon}>
                                 <CrownIcon size={24} />
                             </span>
                         )}
+                        {item.title}
                     </>
                 }
                 meta={
                     <>
-                        <span>{item.participantNames.replace("^,", "")}</span>
+                        <ParticipantNames
+                            names={item.participantNames}
+                            emails={item.participantEmails}
+                        />
                         {item.advisorNames && (
                             <>
                                 <span className={headerStyles.separator}>
