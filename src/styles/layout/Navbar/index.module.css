@@ -89,6 +89,11 @@
     color: var(--primary-color);
 }
 
+.menuItemActive {
+    color: var(--primary-color);
+    font-weight: 700;
+}
+
 .scrollIndicator {
     position: absolute;
     top: 50%;

@@ -18,6 +18,8 @@ import DetailPageHeader from "@/components/common/DetailPageHeader";
 import PosterSection from "@/components/item/PosterSection";
 import ParticipantNames from "@/components/common/ParticipantNames";
 import { CrownIcon } from "@/components/common/Icons";
+import { getCategoryBySlug } from "@/lib/api";
+import { Category } from "@/types";
 
 export default function DetailPage() {
     const params = useParams();
@@ -26,15 +28,21 @@ export default function DetailPage() {
     const [item, setItem] = useState<Item | null>(null);
     const [exhibition, setExhibition] = useState<Exhibition | null>(null);
     const [eventPeriod, setEventPeriod] = useState<EventPeriod | null>(null);
+    const [categoryInfo, setCategoryInfo] = useState<Category | undefined>(
+        undefined,
+    );
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const [itemData, exhibitionsResponse] = await Promise.all([
-                    getItem(id as string),
-                    getExhibitions(),
-                ]);
+                const [itemData, exhibitionsResponse, categoryData] =
+                    await Promise.all([
+                        getItem(id as string),
+                        getExhibitions(),
+                        getCategoryBySlug(category as string),
+                    ]);
+                setCategoryInfo(categoryData);
                 const exhibitionData = exhibitionsResponse.items[0];
 
                 if (!itemData || !exhibitionData) {
@@ -89,7 +97,7 @@ export default function DetailPage() {
                             href={`/${categorySlug}`}
                             className={headerStyles.clickableMeta}
                         >
-                            {categorySlug}
+                            {categoryInfo?.name ?? categorySlug}
                         </Link>
                         {eventPeriod && (
                             <>

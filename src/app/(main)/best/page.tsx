@@ -8,7 +8,7 @@ export default function BestPage() {
     const { eventPeriodId, sort } = useItemQueryParams();
 
     return (
-        <ItemPageShell title="우수작">
+        <ItemPageShell title="우수작" includeCategories={true}>
             <InfiniteItemCardGrid
                 eventPeriodId={eventPeriodId}
                 sort={sort}
