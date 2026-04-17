@@ -15,12 +15,12 @@ export default function ParticipantNames({
     const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
     const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-    const nameList = names
+    const nameList = (names ?? "")
         .replace("^,", "")
         .split(",")
         .map((n) => n.trim())
         .filter(Boolean);
-    const emailList = emails
+    const emailList = (emails ?? "")
         .split(",")
         .map((e) => e.trim())
         .filter(Boolean);
