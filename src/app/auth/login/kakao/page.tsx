@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { kakaoLogin } from "@/lib/api";
 import LoadingPage from "@/components/common/LoadingPage";
@@ -14,7 +14,7 @@ import {
     saveRedirectUrl,
 } from "@/lib/auth";
 
-export default function KakaoLoginPage() {
+function KakaoLoginInner() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const [error, setError] = useState<string | null>(null);
@@ -57,13 +57,18 @@ export default function KakaoLoginPage() {
                     localStorage.setItem("accessToken", token.accessToken);
                     localStorage.setItem("refreshToken", token.refreshToken);
 
+                    // 같은 도메인이면 상대 경로로 변환하여 router.push() 사용
+                    // (전체 페이지 리로드 방지 → 서버 컴포넌트 재실행으로 인한 에러 페이지 방지)
+                    const sameDomainPath =
+                        targetUrl.pathname + targetUrl.search + targetUrl.hash;
+
                     if (token.registrationRequired) {
-                        saveRedirectUrl(redirectUrl);
+                        saveRedirectUrl(sameDomainPath);
                         router.push("/auth/register");
                         return;
                     }
 
-                    navigateToRedirectUrl(redirectUrl, router);
+                    navigateToRedirectUrl(sameDomainPath, router);
                 })
                 .catch((e) => setError(e.message));
         }
@@ -74,4 +79,12 @@ export default function KakaoLoginPage() {
     }
 
     return <LoadingPage />;
+}
+
+export default function KakaoLoginPage() {
+    return (
+        <Suspense fallback={<LoadingPage />}>
+            <KakaoLoginInner />
+        </Suspense>
+    );
 }

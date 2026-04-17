@@ -241,15 +241,22 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
                         </button>
                     )}
                     <ul ref={menuRef} className={styles.menu}>
-                        <li className={styles.menuItem}>
+                        <li
+                            className={`${styles.menuItem} ${pathname === "/all" ? styles.menuItemActive : ""}`}
+                        >
                             <Link href="/all">전체</Link>
                         </li>
                         {categories.map((cat) => (
-                            <li key={cat.id} className={styles.menuItem}>
+                            <li
+                                key={cat.id}
+                                className={`${styles.menuItem} ${pathname.startsWith(`/${cat.slug}`) ? styles.menuItemActive : ""}`}
+                            >
                                 <Link href={`/${cat.slug}`}>{cat.name}</Link>
                             </li>
                         ))}
-                        <li className={styles.menuItem}>
+                        <li
+                            className={`${styles.menuItem} ${pathname === "/best" ? styles.menuItemActive : ""}`}
+                        >
                             <Link href="/best">우수작</Link>
                         </li>
                     </ul>
