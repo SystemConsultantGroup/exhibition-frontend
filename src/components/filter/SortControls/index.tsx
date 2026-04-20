@@ -14,7 +14,7 @@ export default function SortControls({
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
-    const currentSort = searchParams.get("sort") || "id,desc";
+    const currentSort = searchParams.get("sort") || "createdAt,desc";
 
     const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const newSort = e.target.value;
@@ -24,8 +24,8 @@ export default function SortControls({
     };
 
     const sortOptions = [
-        { value: "id,desc", label: "최신 발표순" },
-        { value: "id,asc", label: "오래된 발표순" },
+        { value: "createdAt,desc", label: "최신 발표순" },
+        { value: "createdAt,asc", label: "오래된 발표순" },
     ];
 
     return (
