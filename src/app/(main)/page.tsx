@@ -19,7 +19,7 @@ export default async function ExhibitionMainPage({
 }: {
     searchParams: Promise<{ eventPeriodId?: string; sort?: string }>;
 }) {
-    const { sort } = await searchParams;
+    const { sort = "id,desc" } = await searchParams;
 
     const { items: exhibitions } = await getExhibitions();
     const exhibition = exhibitions[0];
@@ -28,42 +28,28 @@ export default async function ExhibitionMainPage({
         return notFound();
     }
 
-    // 1. 이벤트 기간 먼저 호출
-    const eventPeriodsResponse = await getEventPeriods();
+    // 이벤트 기간 및 작품, 기타 데이터 병렬 호출
+    const [
+        eventPeriodsResponse,
+        itemsResponse,
+        boardsResponse,
+        categoriesResponse,
+    ] = await Promise.all([
+        getEventPeriods(),
+        getItems(
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            0,
+            INITIAL_FETCH_COUNT,
+            sort,
+        ),
+        getBoards(),
+        getCategories(),
+    ]);
+
     const allEventPeriods = eventPeriodsResponse.items;
-
-    // 2. 가장 최근의 이벤트 기간 찾기 (startTime 기준)
-    // 역순으로 정렬
-    // 역순이라 이게 맞음 b, a 순서로 되어야 최신이 먼저 오니까
-    const recentEventPeriod =
-        allEventPeriods.length > 0
-            ? allEventPeriods
-                  .slice()
-                  .sort(
-                      (b, a) =>
-                          new Date(b.startTime).getTime() -
-                          new Date(a.startTime).getTime(),
-                  )[0]
-            : undefined;
-
-    // 3. 최근 이벤트 기간의 ID를 사용하여 작품 및 기타 데이터 병렬 호출
-    const [itemsResponse, boardsResponse, categoriesResponse] =
-        await Promise.all([
-            getItems(
-                undefined,
-                recentEventPeriod?.id,
-                undefined,
-                undefined,
-                0,
-                INITIAL_FETCH_COUNT,
-                sort,
-                undefined,
-                undefined,
-                true,
-            ),
-            getBoards(),
-            getCategories(),
-        ]);
 
     const items = itemsResponse.items;
     const notices = boardsResponse.items.slice(0, 5);
@@ -133,7 +119,6 @@ export default async function ExhibitionMainPage({
                 items={items}
                 categories={categories}
                 eventPeriods={eventPeriods}
-                eventPeriodId={recentEventPeriod?.id}
                 sort={sort}
                 initialPage={itemsResponse.page}
                 initialPageSize={itemsResponse.pageSize}
