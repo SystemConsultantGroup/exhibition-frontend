@@ -15,21 +15,19 @@ interface RecentWorksProps {
     items: Item[];
     categories: Category[];
     eventPeriods: EventPeriod[];
-    eventPeriodId?: string;
     sort?: string;
     initialPage: number;
     initialPageSize: number;
     totalItems: number;
 }
 
-const INITIAL_SHOW_COUNT = 4;
-const SHOW_MORE_COUNT = 4;
+const INITIAL_SHOW_COUNT = 8;
+const SHOW_MORE_COUNT = 8;
 
 export default function RecentWorks({
     items,
     categories,
     eventPeriods,
-    eventPeriodId,
     sort,
     initialPage,
     initialPageSize,
@@ -79,15 +77,12 @@ export default function RecentWorks({
         try {
             const nextPageResponse = await getItems(
                 undefined,
-                eventPeriodId,
+                undefined,
                 undefined,
                 undefined,
                 nextPageToLoad,
                 initialPageSize,
                 sort,
-                undefined,
-                undefined,
-                true,
             );
 
             setLoadedItems((prevItems) => {
@@ -120,7 +115,7 @@ export default function RecentWorks({
     return (
         <section className={styles.mainSection}>
             <div className={styles.titleContainer}>
-                <h2 className={styles.sectionTitle}>최근 우수작</h2>
+                <h2 className={styles.sectionTitle}>최근 작품</h2>
             </div>
 
             <div className={styles.grid}>
