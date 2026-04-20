@@ -4,8 +4,6 @@ import { useMemo, useState } from "react";
 import { Item, Category, EventPeriod } from "@/types";
 import ItemCard from "@/components/item/ItemCard";
 import styles from "@/styles/item/Exhibition/index.module.css";
-import { getItems } from "@/lib/api";
-import { mergeUniqueItems, calculateHasMore } from "@/lib/pagination";
 import {
     createCategorySlugLookup,
     createEventPeriodLookup,
@@ -15,11 +13,6 @@ interface RecentWorksProps {
     items: Item[];
     categories: Category[];
     eventPeriods: EventPeriod[];
-    sort?: string;
-    initialPage: number;
-    initialPageSize: number;
-    totalItems: number;
-    awarded?: boolean;
 }
 
 const INITIAL_SHOW_COUNT = 8;
@@ -29,21 +22,8 @@ export default function RecentWorks({
     items,
     categories,
     eventPeriods,
-    sort,
-    initialPage,
-    initialPageSize,
-    totalItems,
-    awarded,
 }: RecentWorksProps) {
     const [visibleCount, setVisibleCount] = useState(INITIAL_SHOW_COUNT);
-    const [loadedItems, setLoadedItems] = useState(items);
-    const [nextPageToLoad, setNextPageToLoad] = useState(initialPage + 1);
-    const [loadingMore, setLoadingMore] = useState(false);
-    const [loadError, setLoadError] = useState<string | null>(null);
-    const [hasMore, setHasMore] = useState(
-        items.length === initialPageSize &&
-            (totalItems === 0 || items.length < totalItems),
-    );
 
     const getCategorySlug = useMemo(
         () => createCategorySlugLookup(categories),
@@ -55,66 +35,11 @@ export default function RecentWorks({
         [eventPeriods],
     );
 
-    const visibleItems = loadedItems.slice(0, visibleCount);
-    const canShowMoreLoadedItems = visibleCount < loadedItems.length;
-    const canFetchMoreItems = hasMore;
+    const visibleItems = items.slice(0, visibleCount);
+    const hasMore = visibleCount < items.length;
 
-    const showMore = async () => {
-        if (loadingMore) {
-            return;
-        }
-
-        const nextVisibleCount = visibleCount + SHOW_MORE_COUNT;
-        setVisibleCount(nextVisibleCount);
-
-        const shouldFetchMore =
-            canFetchMoreItems && nextVisibleCount >= loadedItems.length;
-
-        if (!shouldFetchMore) {
-            return;
-        }
-
-        setLoadError(null);
-        setLoadingMore(true);
-        try {
-            const nextPageResponse = await getItems(
-                undefined,
-                undefined,
-                undefined,
-                undefined,
-                nextPageToLoad,
-                initialPageSize,
-                sort,
-                undefined,
-                undefined,
-                awarded,
-            );
-
-            setLoadedItems((prevItems) => {
-                const merged = mergeUniqueItems(
-                    prevItems,
-                    nextPageResponse.items,
-                );
-                setHasMore(
-                    calculateHasMore(
-                        merged.length,
-                        prevItems.length,
-                        nextPageResponse.items.length,
-                        initialPageSize,
-                        nextPageResponse.total,
-                    ),
-                );
-
-                return merged;
-            });
-
-            setNextPageToLoad((prevPage) => prevPage + 1);
-        } catch {
-            setLoadError("작품을 더 불러오지 못했습니다. 다시 시도해주세요.");
-            setHasMore(false);
-        } finally {
-            setLoadingMore(false);
-        }
+    const showMore = () => {
+        setVisibleCount((prev) => prev + SHOW_MORE_COUNT);
     };
 
     return (
@@ -140,16 +65,11 @@ export default function RecentWorks({
                     );
                 })}
             </div>
-            {(canShowMoreLoadedItems || canFetchMoreItems) && (
+            {hasMore && (
                 <div className={styles.moreButtonContainer}>
-                    <button
-                        onClick={showMore}
-                        className={styles.moreButton}
-                        disabled={loadingMore}
-                    >
-                        {loadingMore ? "불러오는 중..." : "더보기"}
+                    <button onClick={showMore} className={styles.moreButton}>
+                        더보기
                     </button>
-                    {loadError && <p className={styles.error}>{loadError}</p>}
                 </div>
             )}
         </section>

@@ -12,8 +12,6 @@ import Link from "next/link";
 import Image from "next/image";
 import RecentWorks from "@/components/item/RecentWorks";
 
-const INITIAL_FETCH_COUNT = 8;
-
 export default async function ExhibitionMainPage({
     searchParams,
 }: {
@@ -42,7 +40,7 @@ export default async function ExhibitionMainPage({
             undefined,
             undefined,
             0,
-            INITIAL_FETCH_COUNT,
+            200,
             sort,
             undefined,
             undefined,
@@ -122,11 +120,6 @@ export default async function ExhibitionMainPage({
                 items={items}
                 categories={categories}
                 eventPeriods={eventPeriods}
-                sort={sort}
-                initialPage={itemsResponse.page}
-                initialPageSize={itemsResponse.pageSize}
-                totalItems={itemsResponse.total}
-                awarded={true}
             />
         </div>
     );
