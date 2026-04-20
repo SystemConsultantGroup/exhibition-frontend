@@ -19,6 +19,7 @@ interface RecentWorksProps {
     initialPage: number;
     initialPageSize: number;
     totalItems: number;
+    awarded?: boolean;
 }
 
 const INITIAL_SHOW_COUNT = 8;
@@ -32,6 +33,7 @@ export default function RecentWorks({
     initialPage,
     initialPageSize,
     totalItems,
+    awarded,
 }: RecentWorksProps) {
     const [visibleCount, setVisibleCount] = useState(INITIAL_SHOW_COUNT);
     const [loadedItems, setLoadedItems] = useState(items);
@@ -83,6 +85,9 @@ export default function RecentWorks({
                 nextPageToLoad,
                 initialPageSize,
                 sort,
+                undefined,
+                undefined,
+                awarded,
             );
 
             setLoadedItems((prevItems) => {
@@ -115,7 +120,7 @@ export default function RecentWorks({
     return (
         <section className={styles.mainSection}>
             <div className={styles.titleContainer}>
-                <h2 className={styles.sectionTitle}>최근 작품</h2>
+                <h2 className={styles.sectionTitle}>우수 작품</h2>
             </div>
 
             <div className={styles.grid}>

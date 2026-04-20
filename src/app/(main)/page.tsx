@@ -44,6 +44,9 @@ export default async function ExhibitionMainPage({
             0,
             INITIAL_FETCH_COUNT,
             sort,
+            undefined,
+            undefined,
+            true,
         ),
         getBoards(),
         getCategories(),
@@ -123,6 +126,7 @@ export default async function ExhibitionMainPage({
                 initialPage={itemsResponse.page}
                 initialPageSize={itemsResponse.pageSize}
                 totalItems={itemsResponse.total}
+                awarded={true}
             />
         </div>
     );
