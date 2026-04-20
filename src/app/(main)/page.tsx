@@ -19,7 +19,7 @@ export default async function ExhibitionMainPage({
 }: {
     searchParams: Promise<{ eventPeriodId?: string; sort?: string }>;
 }) {
-    const { sort = "id,desc" } = await searchParams;
+    const { sort = "createdAt,desc" } = await searchParams;
 
     const { items: exhibitions } = await getExhibitions();
     const exhibition = exhibitions[0];
