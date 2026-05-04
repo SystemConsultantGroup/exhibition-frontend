@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getItems } from "@/lib/api";
@@ -34,11 +34,14 @@ export default function InfiniteItemCardGrid({
     const [items, setItems] = useState<Item[]>([]);
     const [loading, setLoading] = useState(true);
     const [loadingMore, setLoadingMore] = useState(false);
-    const [page, setPage] = useState(0);
     const [total, setTotal] = useState(0);
     const [hasMore, setHasMore] = useState(true);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+    const pageRef = useRef(0);
+    const itemsRef = useRef<Item[]>([]);
+    const isFetchingRef = useRef(false);
 
     const updateTotal = useCallback(
         (nextTotal: number) => {
@@ -49,16 +52,17 @@ export default function InfiniteItemCardGrid({
     );
 
     const fetchNextPage = useCallback(async () => {
-        if (skipFetch || loading || loadingMore || !hasMore) {
+        if (skipFetch || loading || isFetchingRef.current || !hasMore) {
             return;
         }
 
+        isFetchingRef.current = true;
         setLoadingMore(true);
         setErrorMessage(null);
 
         try {
             const token = localStorage.getItem("accessToken") || undefined;
-            const nextPage = page + 1;
+            const nextPage = pageRef.current; // response.page는 다음에 요청할 페이지 번호
             const response = await getItems(
                 categorySlug,
                 eventPeriodId,
@@ -72,24 +76,30 @@ export default function InfiniteItemCardGrid({
                 awarded,
             );
 
-            setItems((prev) => mergeUniqueItems(prev, response.items));
-            setHasMore(
-                calculateHasMore(
-                    response.page,
-                    response.pageSize || pageSize,
-                    response.total,
-                    response.items.length,
-                ),
+            const prevCount = itemsRef.current.length;
+            const merged = mergeUniqueItems(itemsRef.current, response.items);
+            itemsRef.current = merged;
+            pageRef.current = response.page; // 서버가 반환하는 다음 페이지 번호
+
+            const nextHasMore = calculateHasMore(
+                merged.length,
+                prevCount,
+                response.items.length,
+                pageSize,
+                response.total,
             );
-            setPage(response.page);
+
+            setItems(merged);
+            setHasMore(nextHasMore);
             updateTotal(response.total);
         } catch (error) {
             console.error("Failed to fetch next page:", error);
             setHasMore(false);
             setErrorMessage(
-                "추가 작품을 불러오는 중 문제가 발생했습니다. 잠시 후 다시 시도해주세요.",
+                "\ucd94\uac00 \uc791\ud488\uc744 \ubd88\ub7ec\uc624\ub294 \uc911 \ubb38\uc81c\uac00 \ubc1c\uc0dd\ud588\uc2b5\ub2c8\ub2e4. \uc7a0\uc2dc \ud6c4 \ub2e4\uc2dc \uc2dc\ub3c4\ud574\uc8fc\uc138\uc694.",
             );
         } finally {
+            isFetchingRef.current = false;
             setLoadingMore(false);
         }
     }, [
@@ -98,8 +108,6 @@ export default function InfiniteItemCardGrid({
         eventPeriodId,
         hasMore,
         loading,
-        loadingMore,
-        page,
         pageSize,
         searchQuery,
         skipFetch,
@@ -107,24 +115,46 @@ export default function InfiniteItemCardGrid({
         updateTotal,
     ]);
 
+    const fetchNextPageRef = useRef(fetchNextPage);
+    fetchNextPageRef.current = fetchNextPage;
+
+    // observer는 최초 마운트 시 1번만 등록 (sentinel은 항상 DOM에 존재)
+    useEffect(() => {
+        if (!sentinelRef.current) return;
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting) {
+                    fetchNextPageRef.current();
+                }
+            },
+            { rootMargin: "200px" },
+        );
+        observer.observe(sentinelRef.current);
+        return () => observer.disconnect();
+    }, []);
+
     useEffect(() => {
         if (skipFetch) {
             setItems([]);
+            itemsRef.current = [];
+            pageRef.current = 0;
             setLoading(false);
             setLoadingMore(false);
-            setPage(0);
             setHasMore(false);
             setErrorMessage(null);
             updateTotal(0);
             return;
         }
 
+        let cancelled = false;
+
         const fetchInitialPage = async () => {
             setLoading(true);
             setLoadingMore(false);
             setErrorMessage(null);
-            setPage(0);
-            setHasMore(true);
+            itemsRef.current = [];
+            pageRef.current = 0;
+            isFetchingRef.current = false;
 
             try {
                 const token = localStorage.getItem("accessToken") || undefined;
@@ -141,30 +171,39 @@ export default function InfiniteItemCardGrid({
                     awarded,
                 );
 
-                setItems(response.items);
-                setPage(response.page);
-                updateTotal(response.total);
-                setHasMore(
-                    calculateHasMore(
-                        response.page,
-                        response.pageSize || pageSize,
-                        response.total,
-                        response.items.length,
-                    ),
+                if (cancelled) return;
+
+                itemsRef.current = response.items;
+                pageRef.current = response.page; // 다음에 요청할 페이지 번호
+
+                const initialHasMore = calculateHasMore(
+                    response.items.length,
+                    0,
+                    response.items.length,
+                    pageSize,
+                    response.total,
                 );
+
+                setItems(response.items);
+                updateTotal(response.total);
+                setHasMore(initialHasMore);
             } catch (error) {
+                if (cancelled) return;
                 console.error("Failed to fetch items:", error);
                 setItems([]);
                 setHasMore(false);
                 setErrorMessage(
-                    "작품 목록을 불러오는 중 문제가 발생했습니다. 잠시 후 다시 시도해주세요.",
+                    "\uc791\ud488 \ubaa9\ub85d\uc744 \ubd88\ub7ec\uc624\ub294 \uc911 \ubb38\uc81c\uac00 \ubc1c\uc0dd\ud588\uc2b5\ub2c8\ub2e4. \uc7a0\uc2dc \ud6c4 \ub2e4\uc2dc \uc2dc\ub3c4\ud574\uc8fc\uc138\uc694.",
                 );
             } finally {
-                setLoading(false);
+                if (!cancelled) setLoading(false);
             }
         };
 
         fetchInitialPage();
+        return () => {
+            cancelled = true;
+        };
     }, [
         awarded,
         categorySlug,
@@ -175,32 +214,6 @@ export default function InfiniteItemCardGrid({
         sort,
         updateTotal,
     ]);
-
-    useEffect(() => {
-        if (
-            !sentinelRef.current ||
-            loading ||
-            loadingMore ||
-            !hasMore ||
-            skipFetch
-        ) {
-            return;
-        }
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (entries[0].isIntersecting) {
-                    fetchNextPage();
-                }
-            },
-            { rootMargin: "200px" },
-        );
-
-        observer.observe(sentinelRef.current);
-        return () => {
-            observer.disconnect();
-        };
-    }, [fetchNextPage, hasMore, loading, loadingMore, skipFetch]);
 
     const resolveHref = useCallback(
         (item: Item) => {
@@ -213,28 +226,28 @@ export default function InfiniteItemCardGrid({
         [categorySlug, getCategorySlug],
     );
 
-    if (loading) {
-        return <p>불러오는 중...</p>;
-    }
-
     return (
         <>
-            {errorMessage && <p>{errorMessage}</p>}
-
-            {items.length > 0 ? (
-                <>
-                    <ItemCardGrid items={items} getHref={resolveHref} />
-
-                    <div ref={sentinelRef}>
-                        {loadingMore && <p>더 불러오는 중...</p>}
-                        {!hasMore && total > 0 && (
-                            <p>모든 작품을 불러왔습니다.</p>
-                        )}
-                    </div>
-                </>
+            {loading ? (
+                <p>불러오는 중...</p>
             ) : (
-                <p>{emptyMessage}</p>
+                <>
+                    {errorMessage && <p>{errorMessage}</p>}
+                    {items.length > 0 ? (
+                        <ItemCardGrid items={items} getHref={resolveHref} />
+                    ) : (
+                        <p>{emptyMessage}</p>
+                    )}
+                </>
             )}
+
+            {/* sentinel은 항상 DOM에 존재해야 observer가 등록됨 */}
+            <div ref={sentinelRef}>
+                {loadingMore && <p>더 불러오는 중...</p>}
+                {!loading && !hasMore && total > 0 && (
+                    <p>모든 작품을 불러왔습니다.</p>
+                )}
+            </div>
         </>
     );
 }
