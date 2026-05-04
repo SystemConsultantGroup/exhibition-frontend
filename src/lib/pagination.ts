@@ -14,8 +14,11 @@ export function calculateHasMore(
     pageSize: number,
     total: number,
 ): boolean {
-    const reachedEndByTotal = total > 0 && mergedLength >= total;
+    if (total > 0) {
+        return mergedLength < total;
+    }
+    // total을 알 수 없는 경우 휴리스틱으로 판단
     const reachedEndByPageSize = fetchedCount < pageSize;
     const noGrowth = mergedLength === prevLength;
-    return !(reachedEndByTotal || reachedEndByPageSize || noGrowth);
+    return !(reachedEndByPageSize || noGrowth);
 }

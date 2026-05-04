@@ -150,9 +150,9 @@ export default function InfiniteItemCardGrid({
                 setPage(response.page);
                 updateTotal(response.total);
                 setHasMore(
-                    response.items.length === pageSize &&
-                        (response.total === 0 ||
-                            response.items.length < response.total),
+                    response.total > 0
+                        ? response.items.length < response.total
+                        : response.items.length === pageSize,
                 );
             } catch (error) {
                 console.error("Failed to fetch items:", error);
