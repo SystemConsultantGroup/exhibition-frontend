@@ -8,15 +8,15 @@ export function mergeUniqueItems(prev: Item[], next: Item[]): Item[] {
 }
 
 export function calculateHasMore(
-    mergedLength: number,
-    prevLength: number,
-    fetchedCount: number,
+    page: number,
     pageSize: number,
     total: number,
+    fetchedCount: number,
 ): boolean {
-    // 새로 추가된 고유 항목이 없으면 무조건 종료 (무한 루프 방지)
-    if (mergedLength === prevLength) return false;
-    if (total > 0) return mergedLength < total;
+    if (total > 0) {
+        // 다음 페이지 시작 인덱스가 total 미만이면 더 있음
+        return (page + 1) * pageSize < total;
+    }
     // total을 알 수 없는 경우 휴리스틱으로 판단
     return fetchedCount >= pageSize;
 }

@@ -72,20 +72,15 @@ export default function InfiniteItemCardGrid({
                 awarded,
             );
 
-            setItems((prev) => {
-                const merged = mergeUniqueItems(prev, response.items);
-                setHasMore(
-                    calculateHasMore(
-                        merged.length,
-                        prev.length,
-                        response.items.length,
-                        pageSize,
-                        response.total,
-                    ),
-                );
-                return merged;
-            });
-
+            setItems((prev) => mergeUniqueItems(prev, response.items));
+            setHasMore(
+                calculateHasMore(
+                    response.page,
+                    response.pageSize || pageSize,
+                    response.total,
+                    response.items.length,
+                ),
+            );
             setPage(response.page);
             updateTotal(response.total);
         } catch (error) {
@@ -150,9 +145,12 @@ export default function InfiniteItemCardGrid({
                 setPage(response.page);
                 updateTotal(response.total);
                 setHasMore(
-                    response.total > 0
-                        ? response.items.length < response.total
-                        : response.items.length === pageSize,
+                    calculateHasMore(
+                        response.page,
+                        response.pageSize || pageSize,
+                        response.total,
+                        response.items.length,
+                    ),
                 );
             } catch (error) {
                 console.error("Failed to fetch items:", error);
