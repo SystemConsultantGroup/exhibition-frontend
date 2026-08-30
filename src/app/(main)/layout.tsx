@@ -1,6 +1,7 @@
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import FloatingButtons from "@/components/layout/FloatingButtons";
+import ExhibitionPopup from "@/components/common/ExhibitionPopup";
 import PromotionPage from "@/components/common/PromotionPage";
 import { getExhibitions, getCategories } from "@/lib/api";
 import { FetchError } from "@/lib/api/fetch";
@@ -40,6 +41,7 @@ export default async function MainLayout({
             <main className={styles.main}>{children}</main>
             <Footer />
             <FloatingButtons />
+            <ExhibitionPopup exhibition={exhibition} />
         </div>
     );
 }
