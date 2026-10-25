@@ -5,16 +5,18 @@ import ItemPageShell from "@/components/item/ItemPageShell";
 import InfiniteItemCardGrid from "@/components/item/InfiniteItemCardGrid";
 
 export default function BestPage() {
-    const { eventPeriodId, sort } = useItemQueryParams();
+    const { sort } = useItemQueryParams();
 
     return (
-        <ItemPageShell title="우수작" includeCategories={true}>
-            <InfiniteItemCardGrid
-                eventPeriodId={eventPeriodId}
-                sort={sort}
-                emptyMessage="우수작이 없습니다."
-                awarded={true}
-            />
+        <ItemPageShell title="우수작" includeCategories={true} awardsOnly>
+            {({ eventPeriodId }) => (
+                <InfiniteItemCardGrid
+                    eventPeriodId={eventPeriodId}
+                    sort={sort}
+                    emptyMessage="우수작이 없습니다."
+                    awarded={true}
+                />
+            )}
         </ItemPageShell>
     );
 }

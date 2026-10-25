@@ -20,8 +20,10 @@ import ParticipantNames from "@/components/common/ParticipantNames";
 import { CrownIcon } from "@/components/common/Icons";
 import { getCategoryBySlug } from "@/lib/api";
 import { Category } from "@/types";
+import { useExhibitionSettings } from "@/lib/contexts/ExhibitionSettingsContext";
 
 export default function DetailPage() {
+    const { showAwards } = useExhibitionSettings();
     const params = useParams();
     const { category, id } = params;
 
@@ -112,7 +114,7 @@ export default function DetailPage() {
                 backHref={`/${categorySlug}`}
                 title={
                     <>
-                        {item.awarded && (
+                        {showAwards && item.awarded && (
                             <span className={headerStyles.crownIcon}>
                                 <CrownIcon size={24} />
                             </span>

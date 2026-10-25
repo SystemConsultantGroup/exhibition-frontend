@@ -6,6 +6,7 @@ import PromotionPage from "@/components/common/PromotionPage";
 import { getExhibitions, getCategories } from "@/lib/api";
 import { FetchError } from "@/lib/api/fetch";
 import { Category, Exhibition } from "@/types";
+import { ExhibitionSettingsProvider } from "@/lib/contexts/ExhibitionSettingsContext";
 import styles from "@/styles/layout/Layout/index.module.css";
 
 function isServerError(e: unknown): boolean {
@@ -36,12 +37,14 @@ export default async function MainLayout({
     }
 
     return (
-        <div className={styles.wrapper}>
-            <Navbar categories={categories} exhibition={exhibition} />
-            <main className={styles.main}>{children}</main>
-            <Footer />
-            <FloatingButtons />
-            <ExhibitionPopup exhibition={exhibition} />
-        </div>
+        <ExhibitionSettingsProvider exhibition={exhibition}>
+            <div className={styles.wrapper}>
+                <Navbar categories={categories} exhibition={exhibition} />
+                <main className={styles.main}>{children}</main>
+                <Footer />
+                <FloatingButtons />
+                <ExhibitionPopup exhibition={exhibition} />
+            </div>
+        </ExhibitionSettingsProvider>
     );
 }

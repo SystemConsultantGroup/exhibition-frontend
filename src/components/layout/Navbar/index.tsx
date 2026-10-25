@@ -10,6 +10,7 @@ import { getKakaoLoginUrl, startKakaoLogin } from "@/lib/auth";
 import { User } from "@/types";
 import { useEffect, useState, FormEvent, useRef, useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { useExhibitionSettings } from "@/lib/contexts/ExhibitionSettingsContext";
 
 interface NavbarProps {
     exhibition?: Exhibition | null;
@@ -17,6 +18,7 @@ interface NavbarProps {
 }
 
 export default function Navbar({ categories, exhibition }: NavbarProps) {
+    const { showAwards } = useExhibitionSettings();
     const [searchQuery, setSearchQuery] = useState("");
     const router = useRouter();
     const [user, setUser] = useState<User | null>(null);
@@ -95,7 +97,7 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
             menu.removeEventListener("scroll", handleMenuUpdate);
             window.removeEventListener("resize", handleMenuUpdate);
         };
-    }, [categories, updateMenuScrollState]);
+    }, [categories, showAwards, updateMenuScrollState]);
 
     const handleSearch = (e: FormEvent) => {
         e.preventDefault();
@@ -254,11 +256,13 @@ export default function Navbar({ categories, exhibition }: NavbarProps) {
                                 <Link href={`/${cat.slug}`}>{cat.name}</Link>
                             </li>
                         ))}
-                        <li
-                            className={`${styles.menuItem} ${pathname === "/best" ? styles.menuItemActive : ""}`}
-                        >
-                            <Link href="/best">우수작</Link>
-                        </li>
+                        {showAwards && (
+                            <li
+                                className={`${styles.menuItem} ${pathname === "/best" ? styles.menuItemActive : ""}`}
+                            >
+                                <Link href="/best">우수작</Link>
+                            </li>
+                        )}
                     </ul>
                     {canScrollRight && (
                         <button

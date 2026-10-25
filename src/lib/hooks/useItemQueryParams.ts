@@ -19,7 +19,11 @@ export default function useItemQueryParams({
     const searchParams = useSearchParams();
 
     return useMemo(() => {
-        const eventPeriodId = searchParams.get("eventPeriodId") || undefined;
+        const requestedEventPeriodId = searchParams.get("eventPeriodId");
+        const eventPeriodId =
+            requestedEventPeriodId && requestedEventPeriodId !== "ALL"
+                ? requestedEventPeriodId
+                : undefined;
         const sort = searchParams.get("sort") || undefined;
         const searchQuery = includeSearchQuery
             ? searchParams.get("q") || ""

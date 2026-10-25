@@ -13,4 +13,6 @@ export interface Exhibition {
     introTitle?: string;
     introDescription?: string;
     introVideoMediaId?: string;
+    showAwards?: boolean | null;
+    defaultToLatestEventPeriod?: boolean | null;
 }

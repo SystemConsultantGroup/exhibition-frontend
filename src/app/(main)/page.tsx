@@ -11,6 +11,10 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import RecentWorks from "@/components/item/RecentWorks";
+import {
+    getExhibitionSettings,
+    getLatestEventPeriodId,
+} from "@/lib/exhibitionSettings";
 
 export default async function ExhibitionMainPage({
     searchParams,
@@ -26,33 +30,36 @@ export default async function ExhibitionMainPage({
         return notFound();
     }
 
-    // 이벤트 기간 및 작품, 기타 데이터 병렬 호출
-    const [
-        eventPeriodsResponse,
-        itemsResponse,
-        boardsResponse,
-        categoriesResponse,
-    ] = await Promise.all([
-        getEventPeriods(),
-        getItems(
-            undefined,
-            undefined,
-            undefined,
-            undefined,
-            0,
-            200,
-            sort,
-            undefined,
-            undefined,
-            true,
-        ),
-        getBoards(),
-        getCategories(),
-    ]);
+    const { showAwards } = getExhibitionSettings(exhibition);
+
+    const [eventPeriodsResponse, boardsResponse, categoriesResponse] =
+        await Promise.all([
+            getEventPeriods(),
+            getBoards(),
+            getCategories(),
+        ]);
 
     const allEventPeriods = eventPeriodsResponse.items;
+    const latestEventPeriodId = getLatestEventPeriodId(allEventPeriods);
 
-    const items = itemsResponse.items;
+    // Without a latest period, do not accidentally fetch all historical works.
+    const items =
+        showAwards || latestEventPeriodId
+            ? (
+                  await getItems(
+                      undefined,
+                      showAwards ? undefined : latestEventPeriodId,
+                      undefined,
+                      undefined,
+                      0,
+                      200,
+                      sort,
+                      undefined,
+                      undefined,
+                      showAwards ? true : undefined,
+                  )
+              ).items
+            : [];
     const notices = boardsResponse.items.slice(0, 5);
     const categories = categoriesResponse.items;
     const eventPeriods = allEventPeriods;

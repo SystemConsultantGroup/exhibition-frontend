@@ -5,15 +5,17 @@ import useItemQueryParams from "@/lib/hooks/useItemQueryParams";
 import ItemPageShell from "@/components/item/ItemPageShell";
 
 export default function AllItemsPage() {
-    const { eventPeriodId, sort } = useItemQueryParams();
+    const { sort } = useItemQueryParams();
 
     return (
         <ItemPageShell title="전체 작품" includeCategories={true}>
-            <InfiniteItemCardGrid
-                eventPeriodId={eventPeriodId}
-                sort={sort}
-                emptyMessage="작품이 없습니다."
-            />
+            {({ eventPeriodId }) => (
+                <InfiniteItemCardGrid
+                    eventPeriodId={eventPeriodId}
+                    sort={sort}
+                    emptyMessage="작품이 없습니다."
+                />
+            )}
         </ItemPageShell>
     );
 }
