@@ -6,23 +6,24 @@ import styles from "@/styles/filter/Filter/index.module.css";
 
 interface FilterControlsProps {
     eventPeriods: EventPeriod[];
+    eventPeriodId?: string;
 }
 
-export default function FilterControls({ eventPeriods }: FilterControlsProps) {
+export default function FilterControls({
+    eventPeriods,
+    eventPeriodId,
+}: FilterControlsProps) {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
-    const currentEventPeriodId = searchParams.get("eventPeriodId") || "ALL";
+    const currentEventPeriodId = eventPeriodId || "ALL";
 
     const handleFilterChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const newEventPeriodId = e.target.value;
         const params = new URLSearchParams(searchParams);
-        if (newEventPeriodId === "ALL") {
-            params.delete("eventPeriodId");
-        } else {
-            params.set("eventPeriodId", newEventPeriodId);
-        }
+        // Keep an explicit ALL selection distinct from an initial visit.
+        params.set("eventPeriodId", newEventPeriodId);
         router.push(`${pathname}?${params.toString()}`);
     };
 
@@ -32,7 +33,7 @@ export default function FilterControls({ eventPeriods }: FilterControlsProps) {
             onChange={handleFilterChange}
             className={styles.select}
         >
-            <option value="ALL">발표 연도/학기</option>
+            <option value="ALL">전체 발표 연도/학기</option>
             {eventPeriods.map((ep) => (
                 <option key={ep.id} value={ep.id}>
                     {ep.name}

@@ -1,8 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import styles from "@/styles/item/Exhibition/index.module.css";
 import { Item, EventPeriod } from "@/types";
 import { getMediaUrl } from "@/lib/api";
+import { useExhibitionSettings } from "@/lib/contexts/ExhibitionSettingsContext";
 import {
     HeartIcon,
     FilledHeartIcon,
@@ -22,6 +25,7 @@ export default function ItemCard({
     showAdvisor = false,
     eventPeriod,
 }: ItemCardProps) {
+    const { showAwards } = useExhibitionSettings();
     const thumbnailUrl = item.thumbnailMediaId
         ? getMediaUrl(item.thumbnailMediaId)
         : undefined;
@@ -45,7 +49,7 @@ export default function ItemCard({
             </div>
             <div className={styles.cardInfo}>
                 <div className={styles.cardTitle}>
-                    {item.awarded && (
+                    {showAwards && item.awarded && (
                         <span className={styles.crownIcon}>
                             <CrownIcon size={18} />
                         </span>

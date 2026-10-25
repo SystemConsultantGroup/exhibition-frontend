@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Item, Category, EventPeriod } from "@/types";
 import ItemCard from "@/components/item/ItemCard";
 import styles from "@/styles/item/Exhibition/index.module.css";
+import { useExhibitionSettings } from "@/lib/contexts/ExhibitionSettingsContext";
 import {
     createCategorySlugLookup,
     createEventPeriodLookup,
@@ -23,6 +24,7 @@ export default function RecentWorks({
     categories,
     eventPeriods,
 }: RecentWorksProps) {
+    const { showAwards } = useExhibitionSettings();
     const [visibleCount, setVisibleCount] = useState(INITIAL_SHOW_COUNT);
 
     const getCategorySlug = useMemo(
@@ -45,9 +47,12 @@ export default function RecentWorks({
     return (
         <section className={styles.mainSection}>
             <div className={styles.titleContainer}>
-                <h2 className={styles.sectionTitle}>우수 작품</h2>
+                <h2 className={styles.sectionTitle}>
+                    {showAwards ? "우수 작품" : "최신 작품"}
+                </h2>
             </div>
 
+            {items.length === 0 && <p>작품이 없습니다.</p>}
             <div className={styles.grid}>
                 {visibleItems.map((item) => {
                     const categorySlug =

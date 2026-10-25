@@ -6,7 +6,7 @@ import useItemQueryParams from "@/lib/hooks/useItemQueryParams";
 import ItemPageShell from "@/components/item/ItemPageShell";
 
 export default function SearchPage() {
-    const { searchQuery, eventPeriodId, sort } = useItemQueryParams({
+    const { searchQuery, sort } = useItemQueryParams({
         includeSearchQuery: true,
     });
 
@@ -18,18 +18,20 @@ export default function SearchPage() {
 
     return (
         <ItemPageShell title={title} includeCategories={true}>
-            <InfiniteItemCardGrid
-                searchQuery={searchQuery}
-                eventPeriodId={eventPeriodId}
-                sort={sort}
-                skipFetch={!searchQuery}
-                emptyMessage={
-                    searchQuery
-                        ? "검색 결과가 없습니다."
-                        : "상단의 검색창을 이용해 작품을 검색해 보세요."
-                }
-                onTotalChange={setTotal}
-            />
+            {({ eventPeriodId }) => (
+                <InfiniteItemCardGrid
+                    searchQuery={searchQuery}
+                    eventPeriodId={eventPeriodId}
+                    sort={sort}
+                    skipFetch={!searchQuery}
+                    emptyMessage={
+                        searchQuery
+                            ? "검색 결과가 없습니다."
+                            : "상단의 검색창을 이용해 작품을 검색해 보세요."
+                    }
+                    onTotalChange={setTotal}
+                />
+            )}
         </ItemPageShell>
     );
 }

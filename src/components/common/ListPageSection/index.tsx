@@ -11,6 +11,7 @@ type ListPageSectionProps = {
     children: ReactNode;
     controls?: boolean;
     eventPeriods?: EventPeriod[];
+    eventPeriodId?: string;
     headingTag?: "h1" | "h2";
 };
 
@@ -19,6 +20,7 @@ export default function ListPageSection({
     children,
     controls = true,
     eventPeriods = [],
+    eventPeriodId,
     headingTag = "h2",
 }: ListPageSectionProps) {
     const HeadingTag = headingTag as ElementType;
@@ -32,7 +34,10 @@ export default function ListPageSection({
                     </HeadingTag>
                     {controls ? (
                         <div className={styles.controlsGroup}>
-                            <FilterControls eventPeriods={eventPeriods} />
+                            <FilterControls
+                                eventPeriods={eventPeriods}
+                                eventPeriodId={eventPeriodId}
+                            />
                             <SortControls />
                         </div>
                     ) : null}
