@@ -1,13 +1,30 @@
-FROM node:20-alpine as base
+FROM node:20-alpine AS base
+WORKDIR /app
+RUN chown 1000:1000 /app
+ENV HOME=/home/node
+USER 1000:1000
 
 FROM base AS dependencies
-WORKDIR /app
-COPY package*.json ./
+COPY --chown=1000:1000 package*.json ./
 RUN npm install
 
 FROM base AS build
-WORKDIR /app
-COPY . .
-COPY --from=dependencies /app/node_modules ./node_modules
-RUN npm run build
+ARG NEXT_PUBLIC_API_BASE_URL
+ARG NEXT_PUBLIC_KAKAO_CLIENT_ID
+ARG NEXT_PUBLIC_KAKAO_REDIRECT_URI
+ARG NEXT_PUBLIC_LOCALHOST
+ARG NEXT_PUBLIC_PRODUCTION
+ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL} \
+    NEXT_PUBLIC_KAKAO_CLIENT_ID=${NEXT_PUBLIC_KAKAO_CLIENT_ID} \
+    NEXT_PUBLIC_KAKAO_REDIRECT_URI=${NEXT_PUBLIC_KAKAO_REDIRECT_URI} \
+    NEXT_PUBLIC_LOCALHOST=${NEXT_PUBLIC_LOCALHOST} \
+    NEXT_PUBLIC_PRODUCTION=${NEXT_PUBLIC_PRODUCTION} \
+    NODE_TLS_REJECT_UNAUTHORIZED=1
+
+COPY --chown=1000:1000 . .
+COPY --from=dependencies --chown=1000:1000 /app/node_modules ./node_modules
+RUN test -n "$NEXT_PUBLIC_API_BASE_URL" && \
+    test -n "$NEXT_PUBLIC_KAKAO_CLIENT_ID" && \
+    test -n "$NEXT_PUBLIC_PRODUCTION" && \
+    npm run build
 CMD ["npm", "start"]
