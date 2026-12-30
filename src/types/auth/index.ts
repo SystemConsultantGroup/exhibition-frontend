@@ -16,3 +16,8 @@ export interface TokenResponse {
 export interface RefreshTokenRequest {
     refreshToken: string;
 }
+
+export interface DomainVerificationResponse {
+    domain: string;
+    allowed: boolean;
+}

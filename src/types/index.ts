@@ -1,5 +1,6 @@
 export type { PaginationResponse } from "./common";
 export type {
+    DomainVerificationResponse,
     KakaoLoginRequest,
     TokenResponse,
     RefreshTokenRequest,
