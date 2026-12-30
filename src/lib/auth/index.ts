@@ -121,6 +121,12 @@ export function decodeKakaoState(state: string | null): string | null {
     return state;
 }
 
+export {
+    resolveHandoffTarget,
+    resolveSameOriginRedirectPath,
+    type HandoffTarget,
+} from "./handoff";
+
 export function startKakaoLogin(loginUrl: string): void {
     if (typeof window === "undefined" || !loginUrl) {
         return;

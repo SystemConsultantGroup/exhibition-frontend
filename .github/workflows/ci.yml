@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  pull_request:
+    branches: ["develop", "main"]
+  # CD 워크플로에서 배포 전에 호출
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 코드 불러오기
+        uses: actions/checkout@v4
+      - name: Node 20 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: 패키지 설치
+        run: npm ci
+      - name: 린트
+        run: npm run lint
+      - name: 테스트
+        run: npm test
+      - name: 빌드
+        run: npm run build
+        env:
+          # 빌드 확인용 더미값. 실제 주소는 각 CD 워크플로에서 주입
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:8080

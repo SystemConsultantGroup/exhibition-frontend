@@ -6,6 +6,7 @@ import LoadingPage from "@/components/common/LoadingPage";
 import {
     navigateToRedirectUrl,
     parseTokenHandoffHash,
+    resolveSameOriginRedirectPath,
     saveRedirectUrl,
 } from "@/lib/auth";
 
@@ -38,13 +39,18 @@ export default function TokenReceiverPage() {
             localStorage.setItem("accessToken", accessToken);
             localStorage.setItem("refreshToken", refreshToken);
 
+            const safeRedirectPath = resolveSameOriginRedirectPath(
+                redirectTo,
+                window.location.origin,
+            );
+
             if (registrationRequired) {
-                saveRedirectUrl(redirectTo);
+                saveRedirectUrl(safeRedirectPath);
                 router.push("/auth/register");
                 return;
             }
 
-            navigateToRedirectUrl(redirectTo, router);
+            navigateToRedirectUrl(safeRedirectPath, router);
         }
     }, [
         hasRequiredTokens,

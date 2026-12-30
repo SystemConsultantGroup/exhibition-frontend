@@ -1,11 +1,20 @@
 import { API_BASE_URL } from "@/config";
 import {
+    DomainVerificationResponse,
     TokenResponse,
     UserRegistration,
     KakaoLoginRequest,
     RefreshTokenRequest,
 } from "@/types";
 import { fetchJson, fetchEmpty } from "@/lib/api/fetch";
+
+export async function verifyAuthDomain(domain: string, init?: RequestInit) {
+    const query = new URLSearchParams({ domain });
+    return fetchJson<DomainVerificationResponse>(
+        `${API_BASE_URL}/auth/verify-domain?${query.toString()}`,
+        init,
+    );
+}
 
 export async function kakaoLogin(
     request: KakaoLoginRequest,
